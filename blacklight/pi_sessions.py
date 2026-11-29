@@ -63,8 +63,14 @@ def _message_records(message: dict[str, Any]):
     elif role == "bashExecution":
         yield "tool", {"command": message.get("command", ""), "output": message.get("output", "")}
     elif role in {"system", "custom"}:
-        for text in _text_blocks(content):
-            yield "context", text
+        texts = _text_blocks(content)
+        # Pi system messages keep the prompt in named sections and often leave content empty.
+        sections = message.get("sections") if role == "system" else None
+        if isinstance(sections, dict):
+            texts += [value for value in sections.values() if isinstance(value, str)]
+        for text in texts:
+            if text:
+                yield "context", text
     elif role in {"branchSummary", "compactionSummary"} and isinstance(message.get("summary"), str):
         yield "context", message["summary"]
 

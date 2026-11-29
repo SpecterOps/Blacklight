@@ -124,5 +124,50 @@ class PiSessionTests(unittest.TestCase):
             self.assertEqual(discovery.issues[0].status, 'unsupported')
 
 
+# Written by Pi's own AgentSession and SessionManager (badlogic/pi-mono, format version 3)
+# with the faux provider and the real bash tool; only local paths were replaced.
+# It covers a tool call, a ! command, a session name, a branch summary, and a compaction.
+PI_WRITTEN_SESSION = Path(__file__).parent / 'fixtures' / 'pi_v3_session.jsonl'
+PI_WRITTEN_SESSION_ID = '01a226b5-a60c-7251-abf9-4bd789d264b6'
+
+
+class PiWrittenSessionTests(unittest.TestCase):
+    def test_parser_reads_every_entry_type_pi_wrote(self):
+        parsed = [record for _, record, error in iter_pi_records(PI_WRITTEN_SESSION) if not error]
+        roles = [record['role'] for record in parsed]
+        self.assertEqual(roles.count('user'), 4)
+        self.assertEqual(roles.count('assistant'), 5)
+        # Tool call arguments, the bash tool result, and the ! command.
+        self.assertEqual(roles.count('tool'), 3)
+        # Five system prompt sections, the branch summary, and the compaction summary.
+        self.assertEqual(roles.count('context'), 7)
+        self.assertNotIn('', [record.get('content') for record in parsed if record['role'] == 'context'])
+        self.assertEqual({record['session_id'] for record in parsed}, {PI_WRITTEN_SESSION_ID})
+        self.assertEqual(parsed[0]['cwd'], '/work/project')
+        self.assertEqual([record['title'] for record in parsed if 'title' in record], ['Blacklight real-session check'])
+        self.assertIn({'command': 'echo hello-from-pi'}, [record.get('content') for record in parsed])
+        self.assertNotIn('THINKING-CANARY', json.dumps(parsed))
+
+    def test_local_analysis_of_pi_written_session(self):
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            target = home / '.pi/agent/sessions/--work-project--' / f'2026-11-29T09-49-28-461Z_{PI_WRITTEN_SESSION_ID}.jsonl'
+            target.parent.mkdir(parents=True)
+            target.write_bytes(PI_WRITTEN_SESSION.read_bytes())
+            discovery = discover_local_session_inputs(home, tool='pi')
+            self.assertEqual([(source.detected_tool, source.confidence) for source in discovery.sources], [('Pi', 'strong')])
+            result = run_sessions_analysis(home, tool='pi', local_mode=True, run_id='PIREAL', output_directory=home / 'reports')
+            self.assertEqual(result['summary']['sessions_recovered'], 1)
+            report = json.loads(Path(result['reports']['session_report']['json']).read_text())
+            session = report['top_sessions'][0]
+            self.assertEqual(session['session_id'], PI_WRITTEN_SESSION_ID)
+            self.assertEqual(session['session_title'], 'Blacklight real-session check')
+            self.assertEqual(session['project_worktree_path'], '/work/project')
+            self.assertEqual((session['request_count'], session['response_count']), (4, 5))
+            self.assertEqual(session['parse_error_count'], 0)
+            for hidden in ('THINKING-CANARY', 'hello-from-pi', '10.9.8.7', 'Second question'):
+                self.assertNotIn(hidden, json.dumps(report))
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -18,8 +18,9 @@ The reader recognizes:
 - user text;
 - assistant text and tool-call arguments (thinking blocks are skipped);
 - textual tool results and `!` shell executions;
-- compaction summaries, branch summaries, and extension-injected messages,
-  counted as machine context; and
+- system prompt sections, compaction summaries, branch summaries, and
+  extension-injected messages, counted as machine context (Pi keeps the system
+  prompt in named `sections` and usually leaves the message content empty); and
 - session names set with `session_info`, reported as the session title.
 
 Model changes, usage, labels, and unknown entry or message types are skipped.
@@ -44,5 +45,14 @@ Format evidence is the Pi source in
 `packages/coding-agent/src/core/session-manager.ts` (session format version 3),
 `packages/coding-agent/src/core/messages.ts`, `packages/ai/src/types.ts`, and
 `packages/coding-agent/src/config.ts` for the directory layout. This is a bounded
-format implementation, not a claim of compatibility with every Pi release. No
-Pi executable was launched for these changes.
+format implementation, not a claim of compatibility with every Pi release.
+
+Tests cover two kinds of real Pi output. `blacklight/tests/fixtures/pi_v3_session.jsonl`
+was written by Pi's own `AgentSession` and `SessionManager` (format version 3) using
+Pi's faux model provider and the real `bash` tool, with local paths replaced. It
+includes a tool call, a `!` command, a session name, a branch summary, and a
+compaction. Pi's own test fixtures (`large-session.jsonl` and
+`before-compaction.jsonl`, written by Pi releases from late 2025 in the older
+unversioned format) were also checked manually: every user and assistant text
+block was counted, with no parse errors. The Pi command-line program was not run
+against a live model provider.
