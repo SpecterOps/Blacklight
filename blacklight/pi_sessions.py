@@ -13,10 +13,126 @@ deliberately ignored.
 
 from __future__ import annotations
 
+import json
+import re
 from pathlib import Path
 from typing import Any
 
 from .common import iter_jsonl
+
+
+# Pi 1.7.0 config.js: getAgentDir() / ENV_SESSION_DIR, resolved by normalizePath in utils/paths.js.
+PI_AGENT_DIR_ENV = "PI_CODING_AGENT_DIR"
+PI_SESSION_DIR_ENV = "PI_CODING_AGENT_SESSION_DIR"
+_MAX_PI_SETTINGS_BYTES = 1024 * 1024
+_WINDOWS_SHELL_DRIVE = re.compile(r"^/(?:mnt/|cygdrive/)?([a-z])(?:/(.*))?$", re.IGNORECASE | re.DOTALL)
+
+
+def _percent_decode(text: str, windows: bool) -> str | None:
+    """decodeURIComponent for a file URL path; None where fileURLToPath would throw."""
+    out: list[str] = []
+    data = bytearray()
+    index = 0
+    while index < len(text):
+        if text[index] != "%":
+            if data:
+                return None
+            out.append(text[index])
+            index += 1
+            continue
+        pair = text[index + 1:index + 3]
+        if len(pair) != 2 or any(c not in "0123456789abcdefABCDEF" for c in pair):
+            return None
+        data.append(int(pair, 16))
+        index += 3
+        try:
+            decoded = data.decode("utf-8")
+        except UnicodeDecodeError as exc:
+            if exc.reason == "unexpected end of data" and len(data) < 4:
+                continue
+            return None
+        if decoded in ("\0", "/") or (windows and decoded == "\\"):
+            return None
+        out.append(decoded)
+        data.clear()
+    return None if data else "".join(out)
+
+
+def _file_url_to_path(rest: str, windows: bool) -> str | None:
+    for stop in ("?", "#"):
+        rest = rest.split(stop, 1)[0]
+    host, slash, path = rest.partition("/")
+    path = slash + path
+    drive_in_host = len(host) == 2 and host[0].isascii() and host[0].isalpha() and host[1] in ":|"
+    if drive_in_host:
+        path, host = "/" + host + path, ""
+    host = "".join(chr(ord(c) + 32) if "A" <= c <= "Z" else c for c in host)  # URL hosts are lowercased
+    if host == "localhost":
+        host = ""
+    if host and not windows:
+        return None
+    if not path:
+        path = "/"
+    decoded = _percent_decode(path, windows)
+    if decoded is None:
+        return None
+    if not windows:
+        return decoded
+    decoded = decoded.replace("/", "\\")
+    if host:
+        return "\\\\" + host + decoded
+    if len(decoded) < 3 or not (decoded[1].isascii() and decoded[1].isalpha()) or decoded[2] not in ":|":
+        return None
+    return decoded[1] + ":" + decoded[3:]
+
+
+def _is_absolute(path: str, windows: bool) -> bool:
+    if not windows:
+        return path.startswith("/")
+    return path[:1] in ("\\", "/") or (
+        len(path) >= 3 and path[0].isascii() and path[0].isalpha() and path[1] == ":" and path[2] in "\/")
+
+
+def normalize_pi_env_root(value: str, home: str, *, windows: bool) -> str | None:
+    """Resolve a Pi directory override as Pi does, or None if it needs Pi's working directory.
+
+    Same rules as bl_normalize_pi_env_root(_w) in Scout: Windows shell drive paths,
+    then "~", then file:// URLs. Relative results are not guessed.
+    """
+    if not value:
+        return None
+    result = value
+    match = _WINDOWS_SHELL_DRIVE.match(value) if windows and "\\" not in value and not value.startswith("//") else None
+    if match:
+        result = match.group(1).upper() + ":\\" + (match.group(2) or "").replace("/", "\\")
+    elif value[0] == "~" and (len(value) == 1 or value[1] == "/" or (windows and value[1] == "\\")):
+        if not home:
+            return None
+        result = home
+        if len(value) > 2:
+            rest = value[2:].replace("/", "\\") if windows else value[2:]
+            result += ("" if home[-1] in "/\\" else ("\\" if windows else "/")) + rest
+    elif value.startswith("file://"):
+        result = _file_url_to_path(value[7:], windows)
+        if result is None:
+            return None
+    return result if _is_absolute(result, windows) else None
+
+
+def pi_settings_session_dir(settings_path: Path) -> str | None:
+    """Return the raw ``sessionDir`` string from a Pi settings.json, reading nothing else."""
+    try:
+        if settings_path.is_symlink() or not settings_path.is_file():
+            return None
+        with settings_path.open("rb") as stream:
+            raw = stream.read(_MAX_PI_SETTINGS_BYTES + 1)
+        if len(raw) > _MAX_PI_SETTINGS_BYTES:
+            return None
+        document = json.loads(raw.decode("utf-8-sig"))
+    except (OSError, ValueError, UnicodeError):
+        return None
+    value = document.get("sessionDir") if isinstance(document, dict) else None
+    return value if isinstance(value, str) and value else None
 
 
 def is_pi_header(record: dict[str, Any]) -> bool:

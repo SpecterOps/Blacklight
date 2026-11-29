@@ -29,16 +29,42 @@ Image content is not read. Unknown-only files never create synthetic sessions.
 Pi v0.30.0 wrote sessions directly under `.pi/agent/` instead of a per-directory
 subfolder; later versions migrate them. Local mode checks both locations.
 
-`PI_CODING_AGENT_DIR` and `PI_CODING_AGENT_SESSION_DIR` move the agent and
-session directories. When either is set in Scout's environment, Scout also
-enumerates the `~/.pi/agent` targets under the relocated root (or the relocated
-session directory itself) and lists the variable names under `Relocatable env set`.
-Values are used as given: Pi's own `~` and `file://` expansion is not repeated.
-The `--agent-dir` and `--session-dir` flags and a `sessionDir` setting (global or
-project `.pi/settings.json`) relocate state without an environment variable, and
-local mode only checks the default home-relative locations, so an absent
+Pi 1.7.0 picks its session directory from, in order, `--session-dir`,
+`PI_CODING_AGENT_SESSION_DIR`, the `sessionDir` setting (project
+`.pi/settings.json` over the global `settings.json` in the agent directory), and
+`<agent dir>/sessions/`. `PI_CODING_AGENT_DIR` (or `--agent-dir`) replaces
+`~/.pi/agent` as the agent directory. A custom session directory holds session
+files directly, without the per-project subfolders.
+
+Blacklight resolves these values the way Pi's `normalizePath` does: `~`, `~/`
+(and `~\` on Windows) against the user's home, `file://` URLs, and on Windows
+Git Bash, MSYS, Cygwin and WSL drive paths such as `/c/Users/...`. A value that
+is still relative depends on the directory Pi was started from, so it is never
+guessed. The resolution rules are tested against shared vectors
+(`blacklight/tests/fixtures/pi_env_root_vectors.json`) checked against Pi itself.
+
+- **Scout**: when either variable is set in Scout's environment, Scout lists the
+  variable names under `Relocatable env set` and enumerates the `~/.pi/agent`
+  targets under the relocated agent directory, or the session directory itself,
+  without reading them. A value that does not resolve to an absolute path is
+  still reported as set but is not enumerated. Scout does not read
+  `settings.json`, so it does not follow `sessionDir`.
+- **Local mode** (`blacklight sessions local --tool pi`): also checks the
+  directories named by both variables and by `sessionDir` in the global
+  `settings.json` of the default and the relocated agent directory, reading only
+  that one key. Pi uses one of them at a time, but older sessions can remain in
+  any of them, so every one is checked. Each appears as its own entry in
+  `local_roots`, for example `Pi (PI_CODING_AGENT_SESSION_DIR)`, with status
+  `present`, `absent`, `symlink_skipped` or `unresolved`. The variables are read
+  from Blacklight's own environment, so they are used only when the scanned home
+  is the current user's.
+
+Command-line flags (`--agent-dir`, `--session-dir`) exist only in the command
+line of a running Pi process, and a project `.pi/settings.json` can sit in any
+project directory. Neither is visible to Scout or local mode, so an absent
 `.pi/agent/sessions` directory is not proof that there were no Pi sessions.
-Select relocated session directories explicitly.
+Select such directories explicitly; Pi session files are recognized by their
+header wherever they are.
 
 `auth.json`, `mcp-auth.json`, and the legacy `oauth.json` hold provider API keys
 and OAuth tokens. When Pi migrates a legacy `oauth.json` into a new `auth.json`,

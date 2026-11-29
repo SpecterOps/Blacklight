@@ -305,16 +305,19 @@ reloc_home="$(mktemp -d)"
 reloc_devin="$(mktemp -d)"
 reloc_kiro="$(mktemp -d)"
 reloc_kiro_sessions="$(mktemp -d)"
-reloc_pi="$(mktemp -d)"
-reloc_pi_sessions="$(mktemp -d)"
-trap 'rm -rf "$fixture_home" "$reloc_home" "$reloc_devin" "$reloc_kiro" "$reloc_kiro_sessions" "$reloc_pi" "$reloc_pi_sessions"' EXIT
+# Pi values use the "~" and file:// forms Pi itself resolves (Pi 1.7.0 normalizePath).
+reloc_pi="$reloc_home/moved pi"
+reloc_pi_sessions_base="$(mktemp -d)"
+reloc_pi_sessions="$reloc_pi_sessions_base/pi sessions"
+trap 'rm -rf "$fixture_home" "$reloc_home" "$reloc_devin" "$reloc_kiro" "$reloc_kiro_sessions" "$reloc_pi_sessions_base"' EXIT
 mkdir -p \
   "$reloc_devin" \
   "$reloc_kiro/sessions/cli" \
   "$reloc_kiro/memories" \
   "$reloc_kiro/settings" \
   "$reloc_kiro_sessions/cli" \
-  "$reloc_pi/sessions"
+  "$reloc_pi/sessions" \
+  "$reloc_pi_sessions"
 touch "$reloc_devin/sessions.db" "$reloc_devin/sessions.db-wal" "$reloc_devin/sessions.db-shm"
 printf '%s\n' '{"type":"oauth","access":"BLACKLIGHT_PI_RELOC_CANARY"}' > "$reloc_pi/auth.json"
 printf '%s\n' '{"type":"session","version":3,"id":"BLACKLIGHT_PI_RELOC_CANARY"}' > "$reloc_pi_sessions/s.jsonl"
@@ -324,8 +327,8 @@ reloc_output="$(
   DEVIN_SESSION_STORE=files \
   KIRO_HOME="$reloc_kiro" \
   KIRO_SESSIONS_DIR="$reloc_kiro_sessions" \
-  PI_CODING_AGENT_DIR="$reloc_pi" \
-  PI_CODING_AGENT_SESSION_DIR="$reloc_pi_sessions" \
+  PI_CODING_AGENT_DIR="~/moved pi" \
+  PI_CODING_AGENT_SESSION_DIR="file://$reloc_pi_sessions_base/pi%20sessions" \
   "$SMOKE_BIN" --verbose
 )"
 echo "$reloc_output" | grep -Fq '[i]   Relocatable env set:  DEVIN_SESSIONS_DIR, DEVIN_SESSION_STORE=files, KIRO_HOME, KIRO_SESSIONS_DIR, PI_CODING_AGENT_DIR, PI_CODING_AGENT_SESSION_DIR' || {

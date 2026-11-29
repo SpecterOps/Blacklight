@@ -161,6 +161,8 @@ namespace Blacklight.Scout.Managed
             Tuple.Create("auth", "oauth.json.migrated"),
         };
 
+        private static readonly bool PiWindows = Path.DirectorySeparatorChar == '\\';
+
         private static readonly Tuple<string, string>[] PiCodingAgentSessionDirTargets = new[]
         {
             Tuple.Create("sessions", ""),
@@ -729,14 +731,176 @@ namespace Blacklight.Scout.Managed
             if (!string.IsNullOrEmpty(piAgentDir))
             {
                 RelocatableEnvFlags.Add("PI_CODING_AGENT_DIR");
-                ReportEnvTargets("pi", piAgentDir, PiCodingAgentDirTargets, options);
+                var root = NormalizePiEnvRoot(piAgentDir, PiHome(PiWindows), PiWindows);
+                if (root != null) ReportEnvTargets("pi", root, PiCodingAgentDirTargets, options);
             }
 
             if (!string.IsNullOrEmpty(piSessionDir))
             {
                 RelocatableEnvFlags.Add("PI_CODING_AGENT_SESSION_DIR");
-                ReportEnvTargets("pi", piSessionDir, PiCodingAgentSessionDirTargets, options);
+                var root = NormalizePiEnvRoot(piSessionDir, PiHome(PiWindows), PiWindows);
+                if (root != null) ReportEnvTargets("pi", root, PiCodingAgentSessionDirTargets, options);
             }
+        }
+
+        // Mirrors bl_normalize_pi_env_root(_w) in ai_path_scout_core.c and Pi 1.7.0 normalizePath:
+        // Windows shell drive paths, then "~", then file:// URLs. Returns null when Pi would need its
+        // own working directory to resolve the value.
+        internal static string NormalizePiEnvRoot(string value, string home, bool windows)
+        {
+            if (string.IsNullOrEmpty(value)) return null;
+            var sb = new StringBuilder();
+            var sep = windows ? '\\' : '/';
+
+            if (windows && value[0] == '/' && !(value.Length > 1 && value[1] == '/') && value.IndexOf('\\') < 0)
+            {
+                var pos = 1;
+                foreach (var prefix in new[] { "mnt/", "cygdrive/" })
+                {
+                    if (value.Length - pos >= prefix.Length &&
+                        string.Compare(value, pos, prefix, 0, prefix.Length, StringComparison.OrdinalIgnoreCase) == 0)
+                    {
+                        pos += prefix.Length;
+                        break;
+                    }
+                }
+                if (pos < value.Length && IsAsciiAlpha(value[pos]) && (pos + 1 == value.Length || value[pos + 1] == '/'))
+                {
+                    sb.Append(char.ToUpperInvariant(value[pos])).Append(":\\");
+                    for (var i = pos + 2; i < value.Length; i++) sb.Append(value[i] == '/' ? '\\' : value[i]);
+                    return AbsoluteOrNull(sb.ToString(), windows);
+                }
+            }
+
+            if (value[0] == '~' && (value.Length == 1 || value[1] == '/' || (windows && value[1] == '\\')))
+            {
+                if (string.IsNullOrEmpty(home)) return null;
+                sb.Append(home);
+                if (value.Length > 2)
+                {
+                    var last = home[home.Length - 1];
+                    if (last != '/' && last != '\\') sb.Append(sep);
+                    for (var i = 2; i < value.Length; i++) sb.Append(windows && value[i] == '/' ? '\\' : value[i]);
+                }
+                return AbsoluteOrNull(sb.ToString(), windows);
+            }
+
+            if (value.StartsWith("file://", StringComparison.Ordinal))
+            {
+                var path = FileUrlToPath(value, 7, windows);
+                return path == null ? null : AbsoluteOrNull(path, windows);
+            }
+
+            return AbsoluteOrNull(value, windows);
+        }
+
+        private static bool IsAsciiAlpha(char c)
+        {
+            return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
+        }
+
+        private static string AbsoluteOrNull(string path, bool windows)
+        {
+            if (string.IsNullOrEmpty(path)) return null;
+            if (!windows) return path[0] == '/' ? path : null;
+            if (path[0] == '\\' || path[0] == '/') return path;
+            return path.Length >= 3 && IsAsciiAlpha(path[0]) && path[1] == ':' && (path[2] == '\\' || path[2] == '/') ? path : null;
+        }
+
+        private static int PercentByte(string text, int end, int index)
+        {
+            if (index + 2 >= end || text[index] != '%') return -1;
+            var hi = HexDigit(text[index + 1]);
+            var lo = HexDigit(text[index + 2]);
+            return hi < 0 || lo < 0 ? -1 : hi * 16 + lo;
+        }
+
+        private static int HexDigit(char c)
+        {
+            if (c >= '0' && c <= '9') return c - '0';
+            if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+            if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+            return -1;
+        }
+
+        private static int PercentCodePoint(string text, int end, ref int index)
+        {
+            var lead = PercentByte(text, end, index);
+            if (lead < 0) return -1;
+            index += 3;
+            int need;
+            int cp;
+            if (lead < 0x80) return lead;
+            if ((lead & 0xE0) == 0xC0) { cp = lead & 0x1F; need = 1; }
+            else if ((lead & 0xF0) == 0xE0) { cp = lead & 0x0F; need = 2; }
+            else if ((lead & 0xF8) == 0xF0) { cp = lead & 0x07; need = 3; }
+            else return -1;
+            for (var k = 0; k < need; k++)
+            {
+                var next = PercentByte(text, end, index);
+                if (next < 0 || (next & 0xC0) != 0x80) return -1;
+                cp = (cp << 6) | (next & 0x3F);
+                index += 3;
+            }
+            if ((need == 1 && cp < 0x80) || (need == 2 && cp < 0x800) || (need == 3 && cp < 0x10000) ||
+                cp > 0x10FFFF || (cp >= 0xD800 && cp <= 0xDFFF)) return -1;
+            return cp;
+        }
+
+        private static string FileUrlToPath(string text, int start, bool windows)
+        {
+            var end = text.Length;
+            for (var i = start; i < end; i++)
+            {
+                if (text[i] == '?' || text[i] == '#') { end = i; break; }
+            }
+            var hostEnd = start;
+            while (hostEnd < end && text[hostEnd] != '/') hostEnd++;
+            var driveInHost = hostEnd - start == 2 && IsAsciiAlpha(text[start]) && (text[start + 1] == ':' || text[start + 1] == '|');
+            var hasHost = !driveInHost && hostEnd > start;
+            if (hasHost && hostEnd - start == 9 &&
+                string.Compare(text, start, "localhost", 0, 9, StringComparison.OrdinalIgnoreCase) == 0)
+            {
+                hasHost = false;
+            }
+            if (hasHost && !windows) return null;
+            var pathStart = driveInHost ? start : hostEnd;
+            var sb = new StringBuilder();
+            if (hasHost)
+            {
+                sb.Append("\\\\");
+                for (var i = start; i < hostEnd; i++) sb.Append(text[i] >= 'A' && text[i] <= 'Z' ? (char)(text[i] + 32) : text[i]);
+            }
+            var writtenStart = sb.Length;
+            if (driveInHost || pathStart == end) sb.Append(windows ? '\\' : '/');
+            var index = pathStart;
+            while (index < end)
+            {
+                var c = text[index];
+                if (c == '%')
+                {
+                    var cp = PercentCodePoint(text, end, ref index);
+                    if (cp <= 0 || cp == '/' || (windows && cp == '\\')) return null;
+                    sb.Append(char.ConvertFromUtf32(cp));
+                    continue;
+                }
+                sb.Append(windows && c == '/' ? '\\' : c);
+                index++;
+            }
+            if (windows && !hasHost)
+            {
+                if (sb.Length - writtenStart < 3 || !IsAsciiAlpha(sb[writtenStart + 1]) ||
+                    (sb[writtenStart + 2] != ':' && sb[writtenStart + 2] != '|')) return null;
+                sb[writtenStart + 2] = ':';
+                sb.Remove(writtenStart, 1);
+            }
+            return sb.ToString();
+        }
+
+        private static string PiHome(bool windows)
+        {
+            // Native Scout reads the same variable; no fallback keeps both outputs identical.
+            return Environment.GetEnvironmentVariable(windows ? "USERPROFILE" : "HOME");
         }
 
         private static void ReportEnvTargets(string tool, string root, Tuple<string, string>[] targets, Options options)

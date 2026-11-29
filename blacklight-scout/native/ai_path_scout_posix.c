@@ -1320,6 +1320,7 @@ static void scan_relocatable_env_targets(
     const char *home = getenv("HOME");
     size_t i;
     char path[BL_MAX_PATH_LEN];
+    char pi_root[BL_MAX_PATH_LEN];
 
     g_relocatable_env_flags = 0;
     if (devin_sessions_dir && *devin_sessions_dir) {
@@ -1371,9 +1372,11 @@ static void scan_relocatable_env_targets(
     }
     if (pi_agent_dir && *pi_agent_dir) {
         g_relocatable_env_flags |= BL_RELOC_PI_CODING_AGENT_DIR;
+    }
+    if (pi_agent_dir && *pi_agent_dir && bl_normalize_pi_env_root(pi_agent_dir, home, pi_root, sizeof(pi_root))) {
         posix_report_env_targets(
             "pi",
-            pi_agent_dir,
+            pi_root,
             BL_PI_CODING_AGENT_DIR_TARGETS,
             BL_PI_CODING_AGENT_DIR_TARGETS_COUNT,
             results,
@@ -1383,9 +1386,11 @@ static void scan_relocatable_env_targets(
     }
     if (pi_session_dir && *pi_session_dir) {
         g_relocatable_env_flags |= BL_RELOC_PI_CODING_AGENT_SESSION_DIR;
+    }
+    if (pi_session_dir && *pi_session_dir && bl_normalize_pi_env_root(pi_session_dir, home, pi_root, sizeof(pi_root))) {
         posix_report_env_targets(
             "pi",
-            pi_session_dir,
+            pi_root,
             BL_PI_CODING_AGENT_SESSION_DIR_TARGETS,
             BL_PI_CODING_AGENT_SESSION_DIR_TARGETS_COUNT,
             results,

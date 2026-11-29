@@ -1010,6 +1010,7 @@ static void bof_scan_relocatable_env_targets(bl_scan_results_t *results, const b
     wchar_t env_value[BL_MAX_PATH_LEN];
     wchar_t profile[BL_MAX_PATH_LEN];
     wchar_t path[BL_MAX_PATH_LEN];
+    wchar_t pi_root[BL_MAX_PATH_LEN];
     char store_value[64];
     size_t i;
     DWORD store_needed;
@@ -1063,9 +1064,15 @@ static void bof_scan_relocatable_env_targets(bl_scan_results_t *results, const b
     }
     if (bof_get_env_w(L"PI_CODING_AGENT_DIR", env_value, BL_MAX_PATH_LEN)) {
         g_relocatable_env_flags |= BL_RELOC_PI_CODING_AGENT_DIR;
+        if (!bof_get_env_w(L"USERPROFILE", profile, BL_MAX_PATH_LEN)) {
+            profile[0] = L'\0';
+        }
+    }
+    if ((g_relocatable_env_flags & BL_RELOC_PI_CODING_AGENT_DIR) &&
+        bl_normalize_pi_env_root_w(env_value, profile, pi_root, BL_MAX_PATH_LEN)) {
         bof_report_env_targets(
             "pi",
-            env_value,
+            pi_root,
             BL_PI_CODING_AGENT_DIR_TARGETS,
             BL_PI_CODING_AGENT_DIR_TARGETS_COUNT,
             results,
@@ -1074,9 +1081,15 @@ static void bof_scan_relocatable_env_targets(bl_scan_results_t *results, const b
     }
     if (bof_get_env_w(L"PI_CODING_AGENT_SESSION_DIR", env_value, BL_MAX_PATH_LEN)) {
         g_relocatable_env_flags |= BL_RELOC_PI_CODING_AGENT_SESSION_DIR;
+        if (!bof_get_env_w(L"USERPROFILE", profile, BL_MAX_PATH_LEN)) {
+            profile[0] = L'\0';
+        }
+    }
+    if ((g_relocatable_env_flags & BL_RELOC_PI_CODING_AGENT_SESSION_DIR) &&
+        bl_normalize_pi_env_root_w(env_value, profile, pi_root, BL_MAX_PATH_LEN)) {
         bof_report_env_targets(
             "pi",
-            env_value,
+            pi_root,
             BL_PI_CODING_AGENT_SESSION_DIR_TARGETS,
             BL_PI_CODING_AGENT_SESSION_DIR_TARGETS_COUNT,
             results,
