@@ -4163,6 +4163,18 @@
         "blacklight.scout.PATH_TARGETS"
       ],
       "assessment_coverage": "explicitly_assessed"
+    },
+    {
+      "id": "pi.auth_oauthjsonmigrated",
+      "tool": "pi",
+      "family": "auth",
+      "relative_path": ".pi/agent/oauth.json.migrated",
+      "path_kind": "file",
+      "priority": "high",
+      "confirmed_by": [
+        "blacklight.scout.PATH_TARGETS"
+      ],
+      "assessment_coverage": "explicitly_assessed"
     }
   ]
 }

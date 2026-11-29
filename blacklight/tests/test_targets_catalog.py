@@ -330,6 +330,7 @@ class TargetCatalogAlignmentTests(unittest.TestCase):
             ("auth", ".pi/agent/auth.json"),
             ("auth", ".pi/agent/mcp-auth.json"),
             ("auth", ".pi/agent/oauth.json"),
+            ("auth", ".pi/agent/oauth.json.migrated"),
             ("config", ".pi/agent/models.json"),
             ("config", ".pi/agent/keybindings.json"),
             ("mcp", ".pi/agent/mcp.json"),

@@ -243,6 +243,7 @@ static const bl_path_target_t BL_STATIC_TARGETS[] = {
     { "pi", "logs", L"%USERPROFILE%/.pi/agent/mcp.log" },
     { "pi", "logs", L"%USERPROFILE%/.pi/agent/pi-debug.log" },
     { "pi", "logs", L"%USERPROFILE%/.pi/agent/crashes.json" },
+    { "pi", "auth", L"%USERPROFILE%/.pi/agent/oauth.json.migrated" },
 };
 #elif defined(__APPLE__)
 static const bl_path_target_t BL_STATIC_TARGETS[] = {
@@ -484,6 +485,7 @@ static const bl_path_target_t BL_STATIC_TARGETS[] = {
     { "pi", "logs", "$HOME/.pi/agent/mcp.log" },
     { "pi", "logs", "$HOME/.pi/agent/pi-debug.log" },
     { "pi", "logs", "$HOME/.pi/agent/crashes.json" },
+    { "pi", "auth", "$HOME/.pi/agent/oauth.json.migrated" },
 };
 #else
 static const bl_path_target_t BL_STATIC_TARGETS[] = {
@@ -724,6 +726,7 @@ static const bl_path_target_t BL_STATIC_TARGETS[] = {
     { "pi", "logs", "$HOME/.pi/agent/mcp.log" },
     { "pi", "logs", "$HOME/.pi/agent/pi-debug.log" },
     { "pi", "logs", "$HOME/.pi/agent/crashes.json" },
+    { "pi", "auth", "$HOME/.pi/agent/oauth.json.migrated" },
 };
 #endif
 

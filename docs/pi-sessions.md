@@ -36,7 +36,9 @@ so an absent `.pi/agent/sessions` directory is not proof that there were no Pi
 sessions. Select relocated session directories explicitly.
 
 `auth.json`, `mcp-auth.json`, and the legacy `oauth.json` hold provider API keys
-and OAuth tokens. `models.json` can also hold credentials in custom provider
+and OAuth tokens. When Pi migrates a legacy `oauth.json` into a new `auth.json`,
+it renames the old file to `oauth.json.migrated` rather than deleting it, so
+that file can still hold the original tokens. `models.json` can also hold credentials in custom provider
 headers. Scout reports these paths without reading them, and Session Analysis
 does not parse them.
 

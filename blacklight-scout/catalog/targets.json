@@ -242,7 +242,8 @@
         {"tool": "pi", "family": "cache", "pattern": "%USERPROFILE%/.pi/agent/bin"},
         {"tool": "pi", "family": "logs", "pattern": "%USERPROFILE%/.pi/agent/mcp.log"},
         {"tool": "pi", "family": "logs", "pattern": "%USERPROFILE%/.pi/agent/pi-debug.log"},
-        {"tool": "pi", "family": "logs", "pattern": "%USERPROFILE%/.pi/agent/crashes.json"}
+        {"tool": "pi", "family": "logs", "pattern": "%USERPROFILE%/.pi/agent/crashes.json"},
+        {"tool": "pi", "family": "auth", "pattern": "%USERPROFILE%/.pi/agent/oauth.json.migrated"}
       ]
     },
     "darwin": {
@@ -486,7 +487,8 @@
         {"tool": "pi", "family": "cache", "pattern": "$HOME/.pi/agent/bin"},
         {"tool": "pi", "family": "logs", "pattern": "$HOME/.pi/agent/mcp.log"},
         {"tool": "pi", "family": "logs", "pattern": "$HOME/.pi/agent/pi-debug.log"},
-        {"tool": "pi", "family": "logs", "pattern": "$HOME/.pi/agent/crashes.json"}
+        {"tool": "pi", "family": "logs", "pattern": "$HOME/.pi/agent/crashes.json"},
+        {"tool": "pi", "family": "auth", "pattern": "$HOME/.pi/agent/oauth.json.migrated"}
       ]
     },
     "linux": {
@@ -729,7 +731,8 @@
         {"tool": "pi", "family": "cache", "pattern": "$HOME/.pi/agent/bin"},
         {"tool": "pi", "family": "logs", "pattern": "$HOME/.pi/agent/mcp.log"},
         {"tool": "pi", "family": "logs", "pattern": "$HOME/.pi/agent/pi-debug.log"},
-        {"tool": "pi", "family": "logs", "pattern": "$HOME/.pi/agent/crashes.json"}
+        {"tool": "pi", "family": "logs", "pattern": "$HOME/.pi/agent/crashes.json"},
+        {"tool": "pi", "family": "auth", "pattern": "$HOME/.pi/agent/oauth.json.migrated"}
       ]
     }
   }

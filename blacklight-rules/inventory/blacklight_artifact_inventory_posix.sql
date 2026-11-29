@@ -266,6 +266,7 @@ targets(tool, family, relative_path) AS (
     ('pi', 'auth', '/.pi/agent/auth.json'),
     ('pi', 'auth', '/.pi/agent/mcp-auth.json'),
     ('pi', 'auth', '/.pi/agent/oauth.json'),
+    ('pi', 'auth', '/.pi/agent/oauth.json.migrated'),
     ('pi', 'config', '/.pi/agent/models.json'),
     ('pi', 'config', '/.pi/agent/keybindings.json'),
     ('pi', 'mcp', '/.pi/agent/mcp.json'),

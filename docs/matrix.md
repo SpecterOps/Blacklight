@@ -22,7 +22,7 @@ Static targets count exact catalog entries, including directories; they are not 
 | `kiro` | 28 | 28 | 28 | 28 |
 | `muse_code` | 16 | 16 | 16 | 16 |
 | `opencode` | 19 | 19 | 19 | 19 |
-| `pi` | 18 | 18 | 18 | 20 |
+| `pi` | 19 | 19 | 19 | 21 |
 | `strands` | 7 | 7 | 7 | 7 |
 
 ## Artifact families
@@ -411,6 +411,7 @@ Evidence abbreviations: **S** = static Scout catalog; **E** = endpoint count-onl
 | `.pi/agent/auth.json` | auth | file | Yes | Yes | Yes | explicitly_assessed | S |
 | `.pi/agent/mcp-auth.json` | auth | file | Yes | Yes | Yes | explicitly_assessed | S |
 | `.pi/agent/oauth.json` | auth | file | Yes | Yes | Yes | explicitly_assessed | S |
+| `.pi/agent/oauth.json.migrated` | auth | file | Yes | Yes | Yes | explicitly_assessed | S |
 | `.pi/agent/bin` | cache | directory | Yes | Yes | Yes | explicitly_assessed | S |
 | `.pi/agent/models-store.json` | cache | file | Yes | Yes | Yes | explicitly_assessed | S |
 | `.pi/agent/keybindings.json` | config | file | Yes | Yes | Yes | explicitly_assessed | S |
