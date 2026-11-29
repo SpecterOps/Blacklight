@@ -30,10 +30,15 @@ Pi v0.30.0 wrote sessions directly under `.pi/agent/` instead of a per-directory
 subfolder; later versions migrate them. Local mode checks both locations.
 
 `PI_CODING_AGENT_DIR` and `PI_CODING_AGENT_SESSION_DIR` move the agent and
-session directories. A `sessionDir` setting (global or project `.pi/settings.json`)
-and the `--session-dir` flag also relocate sessions. Scout and local mode only check the default home-relative locations,
-so an absent `.pi/agent/sessions` directory is not proof that there were no Pi
-sessions. Select relocated session directories explicitly.
+session directories. When either is set in Scout's environment, Scout also
+enumerates the `~/.pi/agent` targets under the relocated root (or the relocated
+session directory itself) and lists the variable names under `Relocatable env set`.
+Values are used as given: Pi's own `~` and `file://` expansion is not repeated.
+The `--agent-dir` and `--session-dir` flags and a `sessionDir` setting (global or
+project `.pi/settings.json`) relocate state without an environment variable, and
+local mode only checks the default home-relative locations, so an absent
+`.pi/agent/sessions` directory is not proof that there were no Pi sessions.
+Select relocated session directories explicitly.
 
 `auth.json`, `mcp-auth.json`, and the legacy `oauth.json` hold provider API keys
 and OAuth tokens. When Pi migrates a legacy `oauth.json` into a new `auth.json`,

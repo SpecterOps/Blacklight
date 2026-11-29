@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import importlib.util
+import re
 import unittest
 from pathlib import Path
 
@@ -175,7 +176,14 @@ class TargetCatalogAlignmentTests(unittest.TestCase):
         )
         managed = (self.repo_root / "blacklight-scout" / "managed" / "Program.cs").read_text(encoding="utf-8")
         architecture = (self.repo_root / "docs" / "architecture.md").read_text(encoding="utf-8")
-        for name in ("DEVIN_SESSIONS_DIR", "DEVIN_SESSION_STORE", "KIRO_HOME", "KIRO_SESSIONS_DIR"):
+        for name in (
+            "DEVIN_SESSIONS_DIR",
+            "DEVIN_SESSION_STORE",
+            "KIRO_HOME",
+            "KIRO_SESSIONS_DIR",
+            "PI_CODING_AGENT_DIR",
+            "PI_CODING_AGENT_SESSION_DIR",
+        ):
             with self.subTest(name=name):
                 self.assertIn(name, native_posix)
                 self.assertIn(name, native_windows)
@@ -185,6 +193,8 @@ class TargetCatalogAlignmentTests(unittest.TestCase):
             self.assertIn("Relocatable env set", source)
         self.assertIn("BL_DEVIN_SESSIONS_DIR_TARGETS", native_core)
         self.assertIn("BL_KIRO_HOME_TARGETS", native_core)
+        self.assertIn("BL_PI_CODING_AGENT_DIR_TARGETS", native_core)
+        self.assertIn("BL_PI_CODING_AGENT_SESSION_DIR_TARGETS", native_core)
         self.assertIn("scan_relocatable_env_targets", native_posix)
         self.assertIn("scan_relocatable_env_targets", native_windows)
         self.assertIn("bof_scan_relocatable_env_targets", native_bof)
@@ -192,12 +202,35 @@ class TargetCatalogAlignmentTests(unittest.TestCase):
         self.assertIn("DEVIN_SESSIONS_DIR", architecture)
         self.assertIn("KIRO_HOME", architecture)
         self.assertIn("KIRO_SESSIONS_DIR", architecture)
+        self.assertIn("PI_CODING_AGENT_DIR", architecture)
+        self.assertIn("PI_CODING_AGENT_SESSION_DIR", architecture)
         for platform in ("windows", "darwin", "linux"):
             patterns = [pattern for tool, _family, pattern in self._catalog_tuples(platform)]
             with self.subTest(platform=platform):
                 self.assertFalse(any("DEVIN_SESSIONS_DIR" in pattern for pattern in patterns))
                 self.assertFalse(any("KIRO_HOME" in pattern for pattern in patterns))
                 self.assertFalse(any("KIRO_SESSIONS_DIR" in pattern for pattern in patterns))
+                self.assertFalse(any("PI_CODING_AGENT" in pattern for pattern in patterns))
+
+    def test_pi_agent_dir_overlay_mirrors_catalog(self) -> None:
+        """PI_CODING_AGENT_DIR replaces ~/.pi/agent, so its overlay must list the same rows."""
+        expected = {
+            (family, pattern.replace("\\", "/").removeprefix("$HOME/.pi/agent").lstrip("/"))
+            for tool, family, pattern in self._catalog_tuples("linux")
+            if tool == "pi"
+        }
+        native_core = (self.repo_root / "blacklight-scout" / "native" / "ai_path_scout_core.c").read_text(
+            encoding="utf-8"
+        )
+        managed = (self.repo_root / "blacklight-scout" / "managed" / "Program.cs").read_text(encoding="utf-8")
+        native_table = re.search(r"BL_PI_CODING_AGENT_DIR_TARGETS\[\] = \{(.*?)\n\};", native_core, re.S)
+        managed_table = re.search(r"PiCodingAgentDirTargets = new\[\]\s*\{(.*?)\n\s*\};", managed, re.S)
+        self.assertIsNotNone(native_table)
+        self.assertIsNotNone(managed_table)
+        native_rows = set(re.findall(r'\{ "([a-z_]+)", "([^"]*)" \}', native_table.group(1)))
+        managed_rows = set(re.findall(r'Tuple\.Create\("([a-z_]+)", "([^"]*)"\)', managed_table.group(1)))
+        self.assertEqual(native_rows, expected)
+        self.assertEqual(managed_rows, expected)
 
     def test_kiro_and_opencode_support_is_existence_enum_only(self) -> None:
         expected_kiro = {

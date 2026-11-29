@@ -1941,6 +1941,28 @@ static void scan_relocatable_env_targets(bl_scan_results_t *results, const bl_sc
             filters
         );
     }
+    if (windows_get_env_w(L"PI_CODING_AGENT_DIR", env_value, BL_MAX_PATH_LEN)) {
+        g_relocatable_env_flags |= BL_RELOC_PI_CODING_AGENT_DIR;
+        windows_report_env_targets(
+            "pi",
+            env_value,
+            BL_PI_CODING_AGENT_DIR_TARGETS,
+            BL_PI_CODING_AGENT_DIR_TARGETS_COUNT,
+            results,
+            filters
+        );
+    }
+    if (windows_get_env_w(L"PI_CODING_AGENT_SESSION_DIR", env_value, BL_MAX_PATH_LEN)) {
+        g_relocatable_env_flags |= BL_RELOC_PI_CODING_AGENT_SESSION_DIR;
+        windows_report_env_targets(
+            "pi",
+            env_value,
+            BL_PI_CODING_AGENT_SESSION_DIR_TARGETS,
+            BL_PI_CODING_AGENT_SESSION_DIR_TARGETS_COUNT,
+            results,
+            filters
+        );
+    }
 }
 
 static int operator_path_recorded(const wchar_t *path) {

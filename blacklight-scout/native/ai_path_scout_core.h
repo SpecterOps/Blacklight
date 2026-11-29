@@ -50,6 +50,8 @@ typedef void (*bl_emit_fn)(const char *tool, const char *family, const char *typ
 #define BL_RELOC_DEVIN_SESSION_STORE_FILES (1u << 1)
 #define BL_RELOC_KIRO_HOME (1u << 2)
 #define BL_RELOC_KIRO_SESSIONS_DIR (1u << 3)
+#define BL_RELOC_PI_CODING_AGENT_DIR (1u << 4)
+#define BL_RELOC_PI_CODING_AGENT_SESSION_DIR (1u << 5)
 
 typedef struct {
     const char *family;
@@ -62,6 +64,10 @@ extern const bl_env_relative_target_t BL_KIRO_HOME_TARGETS[];
 extern const size_t BL_KIRO_HOME_TARGETS_COUNT;
 extern const bl_env_relative_target_t BL_KIRO_SESSIONS_DIR_TARGETS[];
 extern const size_t BL_KIRO_SESSIONS_DIR_TARGETS_COUNT;
+extern const bl_env_relative_target_t BL_PI_CODING_AGENT_DIR_TARGETS[];
+extern const size_t BL_PI_CODING_AGENT_DIR_TARGETS_COUNT;
+extern const bl_env_relative_target_t BL_PI_CODING_AGENT_SESSION_DIR_TARGETS[];
+extern const size_t BL_PI_CODING_AGENT_SESSION_DIR_TARGETS_COUNT;
 /* Home-relative Devin session roots to treat as sessions when
  * DEVIN_SESSION_STORE=files and DEVIN_SESSIONS_DIR is unset. */
 extern const char *const BL_DEVIN_DEFAULT_SESSION_ROOTS[];

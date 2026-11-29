@@ -107,6 +107,38 @@ const bl_env_relative_target_t BL_KIRO_SESSIONS_DIR_TARGETS[] = {
 const size_t BL_KIRO_SESSIONS_DIR_TARGETS_COUNT =
     sizeof(BL_KIRO_SESSIONS_DIR_TARGETS) / sizeof(BL_KIRO_SESSIONS_DIR_TARGETS[0]);
 
+/* Mirrors the ~/.pi/agent catalog rows under a PI_CODING_AGENT_DIR root. */
+const bl_env_relative_target_t BL_PI_CODING_AGENT_DIR_TARGETS[] = {
+    { "root", "" },
+    { "config", "settings.json" },
+    { "auth", "auth.json" },
+    { "auth", "mcp-auth.json" },
+    { "auth", "oauth.json" },
+    { "config", "models.json" },
+    { "config", "keybindings.json" },
+    { "mcp", "mcp.json" },
+    { "sessions", "sessions" },
+    { "skills", "skills" },
+    { "skills", "prompts" },
+    { "extensions", "extensions" },
+    { "plugins", "tools" },
+    { "cache", "models-store.json" },
+    { "cache", "bin" },
+    { "logs", "mcp.log" },
+    { "logs", "pi-debug.log" },
+    { "logs", "crashes.json" },
+    { "auth", "oauth.json.migrated" },
+};
+const size_t BL_PI_CODING_AGENT_DIR_TARGETS_COUNT =
+    sizeof(BL_PI_CODING_AGENT_DIR_TARGETS) / sizeof(BL_PI_CODING_AGENT_DIR_TARGETS[0]);
+
+/* PI_CODING_AGENT_SESSION_DIR holds session files directly, without per-cwd subfolders. */
+const bl_env_relative_target_t BL_PI_CODING_AGENT_SESSION_DIR_TARGETS[] = {
+    { "sessions", "" },
+};
+const size_t BL_PI_CODING_AGENT_SESSION_DIR_TARGETS_COUNT =
+    sizeof(BL_PI_CODING_AGENT_SESSION_DIR_TARGETS) / sizeof(BL_PI_CODING_AGENT_SESSION_DIR_TARGETS[0]);
+
 const char *const BL_DEVIN_DEFAULT_SESSION_ROOTS[] = {
     ".local/share/devin/cli",
     "AppData/Local/devin/cli",
@@ -117,8 +149,8 @@ const size_t BL_DEVIN_DEFAULT_SESSION_ROOTS_COUNT =
 int bl_relocatable_env_summary(unsigned int flags, char *buffer, size_t buffer_size) {
     size_t used = 0;
     int first = 1;
-    const char *names[4];
-    unsigned int bits[4];
+    const char *names[6];
+    unsigned int bits[6];
     int i;
     int count = 0;
 
@@ -134,8 +166,12 @@ int bl_relocatable_env_summary(unsigned int flags, char *buffer, size_t buffer_s
     bits[2] = BL_RELOC_KIRO_HOME;
     names[3] = "KIRO_SESSIONS_DIR";
     bits[3] = BL_RELOC_KIRO_SESSIONS_DIR;
+    names[4] = "PI_CODING_AGENT_DIR";
+    bits[4] = BL_RELOC_PI_CODING_AGENT_DIR;
+    names[5] = "PI_CODING_AGENT_SESSION_DIR";
+    bits[5] = BL_RELOC_PI_CODING_AGENT_SESSION_DIR;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < 6; i++) {
         size_t name_len;
         if ((flags & bits[i]) == 0) {
             continue;

@@ -138,6 +138,34 @@ namespace Blacklight.Scout.Managed
             Tuple.Create("sessions", "cli"),
         };
 
+        private static readonly Tuple<string, string>[] PiCodingAgentDirTargets = new[]
+        {
+            Tuple.Create("root", ""),
+            Tuple.Create("config", "settings.json"),
+            Tuple.Create("auth", "auth.json"),
+            Tuple.Create("auth", "mcp-auth.json"),
+            Tuple.Create("auth", "oauth.json"),
+            Tuple.Create("config", "models.json"),
+            Tuple.Create("config", "keybindings.json"),
+            Tuple.Create("mcp", "mcp.json"),
+            Tuple.Create("sessions", "sessions"),
+            Tuple.Create("skills", "skills"),
+            Tuple.Create("skills", "prompts"),
+            Tuple.Create("extensions", "extensions"),
+            Tuple.Create("plugins", "tools"),
+            Tuple.Create("cache", "models-store.json"),
+            Tuple.Create("cache", "bin"),
+            Tuple.Create("logs", "mcp.log"),
+            Tuple.Create("logs", "pi-debug.log"),
+            Tuple.Create("logs", "crashes.json"),
+            Tuple.Create("auth", "oauth.json.migrated"),
+        };
+
+        private static readonly Tuple<string, string>[] PiCodingAgentSessionDirTargets = new[]
+        {
+            Tuple.Create("sessions", ""),
+        };
+
         private static readonly string[] DevinDefaultSessionRoots = new[]
         {
             Path.Combine(".local", "share", "devin", "cli"),
@@ -656,6 +684,8 @@ namespace Blacklight.Scout.Managed
             var devinSessionStore = Environment.GetEnvironmentVariable("DEVIN_SESSION_STORE");
             var kiroHome = Environment.GetEnvironmentVariable("KIRO_HOME");
             var kiroSessionsDir = Environment.GetEnvironmentVariable("KIRO_SESSIONS_DIR");
+            var piAgentDir = Environment.GetEnvironmentVariable("PI_CODING_AGENT_DIR");
+            var piSessionDir = Environment.GetEnvironmentVariable("PI_CODING_AGENT_SESSION_DIR");
 
             if (!string.IsNullOrEmpty(devinSessionsDir))
             {
@@ -694,6 +724,18 @@ namespace Blacklight.Scout.Managed
             {
                 RelocatableEnvFlags.Add("KIRO_SESSIONS_DIR");
                 ReportEnvTargets("kiro", kiroSessionsDir, KiroSessionsDirTargets, options);
+            }
+
+            if (!string.IsNullOrEmpty(piAgentDir))
+            {
+                RelocatableEnvFlags.Add("PI_CODING_AGENT_DIR");
+                ReportEnvTargets("pi", piAgentDir, PiCodingAgentDirTargets, options);
+            }
+
+            if (!string.IsNullOrEmpty(piSessionDir))
+            {
+                RelocatableEnvFlags.Add("PI_CODING_AGENT_SESSION_DIR");
+                ReportEnvTargets("pi", piSessionDir, PiCodingAgentSessionDirTargets, options);
             }
         }
 

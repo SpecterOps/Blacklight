@@ -305,23 +305,30 @@ reloc_home="$(mktemp -d)"
 reloc_devin="$(mktemp -d)"
 reloc_kiro="$(mktemp -d)"
 reloc_kiro_sessions="$(mktemp -d)"
-trap 'rm -rf "$fixture_home" "$reloc_home" "$reloc_devin" "$reloc_kiro" "$reloc_kiro_sessions"' EXIT
+reloc_pi="$(mktemp -d)"
+reloc_pi_sessions="$(mktemp -d)"
+trap 'rm -rf "$fixture_home" "$reloc_home" "$reloc_devin" "$reloc_kiro" "$reloc_kiro_sessions" "$reloc_pi" "$reloc_pi_sessions"' EXIT
 mkdir -p \
   "$reloc_devin" \
   "$reloc_kiro/sessions/cli" \
   "$reloc_kiro/memories" \
   "$reloc_kiro/settings" \
-  "$reloc_kiro_sessions/cli"
+  "$reloc_kiro_sessions/cli" \
+  "$reloc_pi/sessions"
 touch "$reloc_devin/sessions.db" "$reloc_devin/sessions.db-wal" "$reloc_devin/sessions.db-shm"
+printf '%s\n' '{"type":"oauth","access":"BLACKLIGHT_PI_RELOC_CANARY"}' > "$reloc_pi/auth.json"
+printf '%s\n' '{"type":"session","version":3,"id":"BLACKLIGHT_PI_RELOC_CANARY"}' > "$reloc_pi_sessions/s.jsonl"
 reloc_output="$(
   HOME="$reloc_home" \
   DEVIN_SESSIONS_DIR="$reloc_devin" \
   DEVIN_SESSION_STORE=files \
   KIRO_HOME="$reloc_kiro" \
   KIRO_SESSIONS_DIR="$reloc_kiro_sessions" \
+  PI_CODING_AGENT_DIR="$reloc_pi" \
+  PI_CODING_AGENT_SESSION_DIR="$reloc_pi_sessions" \
   "$SMOKE_BIN" --verbose
 )"
-echo "$reloc_output" | grep -Fq '[i]   Relocatable env set:  DEVIN_SESSIONS_DIR, DEVIN_SESSION_STORE=files, KIRO_HOME, KIRO_SESSIONS_DIR' || {
+echo "$reloc_output" | grep -Fq '[i]   Relocatable env set:  DEVIN_SESSIONS_DIR, DEVIN_SESSION_STORE=files, KIRO_HOME, KIRO_SESSIONS_DIR, PI_CODING_AGENT_DIR, PI_CODING_AGENT_SESSION_DIR' || {
   echo "smoke test failed: relocatable env summary missing" >&2
   exit 1
 }
@@ -334,11 +341,19 @@ for reloc_path in \
   "$reloc_kiro/sessions/cli" \
   "$reloc_kiro/memories" \
   "$reloc_kiro_sessions" \
-  "$reloc_kiro_sessions/cli"; do
+  "$reloc_kiro_sessions/cli" \
+  "$reloc_pi" \
+  "$reloc_pi/auth.json" \
+  "$reloc_pi/sessions" \
+  "$reloc_pi_sessions"; do
   echo "$reloc_output" | grep -Fq "$reloc_path" || {
     echo "smoke test failed: missing relocated path $reloc_path" >&2
     exit 1
   }
 done
+if echo "$reloc_output" | grep -Fq BLACKLIGHT_PI_RELOC_CANARY; then
+  echo "smoke test failed: relocated Pi file contents were read" >&2
+  exit 1
+fi
 
 echo "POSIX smoke test passed"
