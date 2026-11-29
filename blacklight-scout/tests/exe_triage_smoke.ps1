@@ -205,7 +205,8 @@ not-json
         @{ Id = "strands"; Label = "STRANDS"; Aliases = @("strands-cli", "strands-agents"); Auth = $null; Config = ".strands\cli\config.json"; Session = ".strands\cli\session-roots.json" },
         @{ Id = "kiro"; Label = "KIRO"; Aliases = @("kiro-cli"); Auth = ".local\share\kiro-cli\data.sqlite3"; Config = ".kiro\settings\cli.json"; Session = ".kiro\sessions\canary.jsonl" },
         @{ Id = "opencode"; Label = "OPENCODE"; Aliases = @("opencode-ai"); Auth = ".local\share\opencode\auth.json"; Config = ".config\opencode\opencode.json"; Session = ".local\share\opencode\project\canary.jsonl" },
-        @{ Id = "muse_code"; Label = "MUSE CODE"; Aliases = @("muse", "muse-code"); Auth = ".config\muse\auth.json"; Config = ".config\muse\settings.json"; Session = ".local\share\muse\sessions\canary.jsonl" }
+        @{ Id = "muse_code"; Label = "MUSE CODE"; Aliases = @("muse", "muse-code"); Auth = ".config\muse\auth.json"; Config = ".config\muse\settings.json"; Session = ".local\share\muse\sessions\canary.jsonl" },
+        @{ Id = "pi"; Label = "PI"; Aliases = @("pi-coding-agent", "pi-agent"); Auth = ".pi\agent\auth.json"; Config = ".pi\agent\settings.json"; Session = ".pi\agent\sessions\--work-fixture--\canary.jsonl" }
     )
     foreach ($tool in $reconTools) {
         foreach ($relativePath in @($tool.Auth, $tool.Config, $tool.Session)) {

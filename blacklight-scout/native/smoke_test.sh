@@ -44,7 +44,10 @@ mkdir -p \
   "$fixture_home/.local/share/muse/crashes" \
   "$fixture_home/.local/share/muse/local-tracing" \
   "$fixture_home/.local/share/muse/model-catalog" \
-  "$fixture_home/.muse/projects"
+  "$fixture_home/.muse/projects" \
+  "$fixture_home/.pi/agent/sessions/--work-fixture--" \
+  "$fixture_home/.pi/agent/skills" \
+  "$fixture_home/.pi/agent/extensions"
 touch \
   "$fixture_home/.cursor/projects/workspace/.workspace-trusted" \
   "$fixture_home/.codex/thread_history_1.sqlite" \
@@ -80,7 +83,11 @@ touch \
   "$fixture_home/.config/muse/settings.json" \
   "$fixture_home/.config/muse/auth.json" \
   "$fixture_home/.config/muse/trust.json" \
-  "$fixture_home/.local/share/muse/session-index.db"
+  "$fixture_home/.local/share/muse/session-index.db" \
+  "$fixture_home/.pi/agent/settings.json" \
+  "$fixture_home/.pi/agent/auth.json" \
+  "$fixture_home/.pi/agent/models.json" \
+  "$fixture_home/.pi/agent/mcp.json"
 printf '%s\n' 'prefix_rule(pattern=["git", "diff"], decision="deny")' > "$fixture_home/.codex/rules/project.rules"
 printf '%s\n' '{}' > "$fixture_home/.claude/projects/project with space/.mcp.json"
 printf '%s\n' '{}' > "$fixture_home/.cursor/projects/workspace/.mcp.json"
@@ -167,7 +174,11 @@ for recon_path in \
   "$fixture_home/.config/muse/auth.json" \
   "$fixture_home/.local/share/muse" \
   "$fixture_home/.local/share/muse/session-index.db" \
-  "$fixture_home/.muse/projects"; do
+  "$fixture_home/.muse/projects" \
+  "$fixture_home/.pi/agent" \
+  "$fixture_home/.pi/agent/auth.json" \
+  "$fixture_home/.pi/agent/settings.json" \
+  "$fixture_home/.pi/agent/sessions"; do
   echo "$output" | grep -Fq "$recon_path" || {
     echo "smoke test failed: missing reconnaissance path $recon_path" >&2
     exit 1

@@ -423,8 +423,8 @@ def _session_role(record: dict[str, Any], tool_name: str | None = None) -> str:
 
 
 def _normalized_session_record(tool_name: str, record: dict[str, Any]) -> tuple[dict[str, Any], str | None]:
-    if tool_name in {"OpenCode", "Muse Code"}:
-        role = {"user": "request", "assistant": "response", "tool": "tool"}.get(record.get("role"))
+    if tool_name in {"OpenCode", "Muse Code", "Pi"}:
+        role = {"user": "request", "assistant": "response", "tool": "tool", "context": "machine_context"}.get(record.get("role"))
         return {"content": record.get("content", "")}, role
     if tool_name != "Codex":
         return record, _session_role(record, tool_name)
@@ -464,6 +464,9 @@ def _session_records(tool_name: str, path: Path):
     if tool_name == "Muse Code":
         from .muse_sessions import iter_muse_records
         yield from iter_muse_records(path)
+    elif tool_name == "Pi":
+        from .pi_sessions import iter_pi_records
+        yield from iter_pi_records(path)
     elif tool_name == "OpenCode":
         from .opencode_sessions import opencode_records
         for index, record in enumerate(opencode_records(path), 1):
@@ -1199,6 +1202,8 @@ def run_session_detail(
     for tool_name, root, paths in (
         ("Muse Code", roots.target_root if grouped_sources and grouped_sources.get("Muse Code") else None,
          _source_paths(grouped_sources, "Muse Code") if grouped_sources is not None else []),
+        ("Pi", roots.target_root if grouped_sources and grouped_sources.get("Pi") else None,
+         _source_paths(grouped_sources, "Pi") if grouped_sources is not None else []),
         ("Codex", roots.target_root if grouped_sources and grouped_sources.get("Codex") else roots.codex_root,
          _source_paths(grouped_sources, "Codex", format_name="JSONL") if grouped_sources is not None else _jsonl_paths(roots.codex_root, ("session_index.jsonl", "history.jsonl", "sessions", "archived_sessions"))),
         ("Claude Code", roots.target_root if grouped_sources and grouped_sources.get("Claude Code") else roots.claude_root,

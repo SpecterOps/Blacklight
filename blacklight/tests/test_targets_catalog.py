@@ -41,6 +41,7 @@ class TargetCatalogAlignmentTests(unittest.TestCase):
                 "kiro",
                 "opencode",
                 "muse_code",
+                "pi",
             ],
         )
         self.assertEqual(self.release_metadata["tools"], self.catalog["tools"])
@@ -321,6 +322,55 @@ class TargetCatalogAlignmentTests(unittest.TestCase):
         session_input = (self.repo_root / "blacklight" / "session_input.py").read_text(encoding="utf-8").lower()
         self.assertIn("muse_code", session_input)
         self.assertIn("muse", session_input)
+
+    def test_pi_support_is_existence_enum_with_session_parsing(self) -> None:
+        expected = {
+            ("root", ".pi/agent"),
+            ("config", ".pi/agent/settings.json"),
+            ("auth", ".pi/agent/auth.json"),
+            ("auth", ".pi/agent/mcp-auth.json"),
+            ("auth", ".pi/agent/oauth.json"),
+            ("config", ".pi/agent/models.json"),
+            ("config", ".pi/agent/keybindings.json"),
+            ("mcp", ".pi/agent/mcp.json"),
+            ("sessions", ".pi/agent/sessions"),
+            ("skills", ".pi/agent/skills"),
+            ("skills", ".pi/agent/prompts"),
+            ("extensions", ".pi/agent/extensions"),
+            ("plugins", ".pi/agent/tools"),
+            ("cache", ".pi/agent/models-store.json"),
+            ("cache", ".pi/agent/bin"),
+            ("logs", ".pi/agent/mcp.log"),
+            ("logs", ".pi/agent/pi-debug.log"),
+            ("logs", ".pi/agent/crashes.json"),
+        }
+        for platform, prefix in (("windows", "%USERPROFILE%/"), ("darwin", "$HOME/"), ("linux", "$HOME/")):
+            with self.subTest(platform=platform):
+                actual = {
+                    (family, pattern.replace("\\", "/").removeprefix(prefix))
+                    for entry_tool, family, pattern in self._catalog_tuples(platform)
+                    if entry_tool == "pi"
+                }
+                self.assertEqual(actual, expected)
+        native_windows = (self.repo_root / "blacklight-scout" / "native" / "ai_path_scout_windows.c").read_text(
+            encoding="utf-8"
+        )
+        managed_windows = (self.repo_root / "blacklight-scout" / "managed" / "Program.cs").read_text(encoding="utf-8")
+        native_core = (self.repo_root / "blacklight-scout" / "native" / "ai_path_scout_core.c").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn('target_tool_is(target, "pi")', native_windows)
+        self.assertIn('EqualsCi(result.Tool, "pi")', managed_windows)
+        self.assertIn('return "PI"', native_windows)
+        self.assertIn('return "PI"', managed_windows)
+        self.assertIn('bl_ascii_equal_n(value, value_len, "pi-coding-agent")', native_core)
+        self.assertIn('EqualsCi(filter, "pi-coding-agent")', managed_windows)
+        for name in ("ai_path_scout_windows.c", "ai_path_scout_posix.c"):
+            source = (self.repo_root / "blacklight-scout" / "native" / name).read_text(encoding="utf-8")
+            self.assertIn("#define BL_SESSION_TOOL_COUNT 11", source)
+        bof = (self.repo_root / "blacklight-scout" / "native" / "ai_path_scout_bof.c").read_text(encoding="utf-8")
+        self.assertIn("#define BOF_SESSION_TOOL_COUNT 11", bof)
+        self.assertIn("new int[11]", managed_windows)
 
     def test_windows_catalog_covers_core_tool_families(self) -> None:
         windows = self._catalog_tuples("windows")

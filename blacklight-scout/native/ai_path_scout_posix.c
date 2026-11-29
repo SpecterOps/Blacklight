@@ -25,7 +25,7 @@ static int g_verbose_output = 0;
 #define BL_MAX_OPERATOR_TARGETS 256
 #define BL_SESSION_SCAN_LIMIT 10000
 #define BL_SESSION_SCAN_MAX_DEPTH 32
-#define BL_SESSION_TOOL_COUNT 10
+#define BL_SESSION_TOOL_COUNT 11
 #define BL_TOP_SESSIONS_PER_TOOL 3
 #define BL_TOP_SESSION_COUNT (BL_SESSION_TOOL_COUNT * BL_TOP_SESSIONS_PER_TOOL)
 #define BL_DYNAMIC_DISCOVERY_LIMIT 5000
@@ -353,6 +353,7 @@ static int session_tool_slot(const char *tool) {
     if (strcmp(tool, "kiro") == 0) return 7;
     if (strcmp(tool, "opencode") == 0) return 8;
     if (strcmp(tool, "muse_code") == 0) return 9;
+    if (strcmp(tool, "pi") == 0) return 10;
     return -1;
 }
 
@@ -965,7 +966,7 @@ static int compact_primary_database(const bl_operator_target_t *target) {
 }
 
 static void print_compact_triage_summary(void) {
-    static const char *tools[] = {"codex", "claude_code", "cursor", "antigravity_cli", "grok", "devin", "strands", "kiro", "opencode", "muse_code"};
+    static const char *tools[] = {"codex", "claude_code", "cursor", "antigravity_cli", "grok", "devin", "strands", "kiro", "opencode", "muse_code", "pi"};
     int t;
     int partial = g_dynamic_scan_partial || g_operator_target_overflow || g_session_scan_partial;
     printf("[i] Blacklight endpoint assessment | %s\n", partial ? "PARTIAL" : "COMPLETE");

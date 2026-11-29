@@ -14,9 +14,10 @@ from .common import open_session_text
 from .progress import AnalysisProgress, ProgressCallback
 from .sqlite_input import sqlite_snapshot
 from .muse_sessions import is_muse_record
+from .pi_sessions import is_pi_header
 
 
-SUPPORTED_TOOLS = ("codex", "claude", "cursor", "antigravity_cli", "grok", "opencode", "muse_code")
+SUPPORTED_TOOLS = ("codex", "claude", "cursor", "antigravity_cli", "grok", "opencode", "muse_code", "pi")
 _TOOL_NAMES = {
     "codex": "Codex",
     "claude": "Claude Code",
@@ -30,9 +31,12 @@ _TOOL_NAMES = {
     "opencode": "OpenCode",
     "muse_code": "Muse Code",
     "muse code": "Muse Code",
+    "pi": "Pi",
+    "pi coding agent": "Pi",
+    "pi agent": "Pi",
 }
 _GROK_CHAT_NAMES = {"summary.json", "updates.jsonl", "chat_history.jsonl", "prompt_history.jsonl"}
-_LOCAL_TOOL_ORDER = ("Codex", "Claude Code", "Cursor", "Antigravity CLI", "Grok", "OpenCode", "Muse Code")
+_LOCAL_TOOL_ORDER = ("Codex", "Claude Code", "Cursor", "Antigravity CLI", "Grok", "OpenCode", "Muse Code", "Pi")
 
 
 @dataclass(frozen=True)
@@ -153,6 +157,8 @@ def _source(
 def _path_tool(path: Path) -> tuple[str | None, str | None]:
     text = "/" + path.as_posix().lower().strip("/") + "/"
     name = path.name.lower()
+    if "/.pi/agent/" in text:
+        return "Pi", "recognized Pi agent directory"
     if "/.codex/" in text or "codex" in name:
         return "Codex", "recognized Codex filename or surrounding path"
     if "/.claude/" in text or "claude" in name:
@@ -306,6 +312,8 @@ def _strong_jsonl_tool(records: Iterable[dict[str, Any]]) -> tuple[str | None, s
     sources = {str(record.get("source", "")).lower() for record in records}
     if any(is_muse_record(record) for record in records):
         return "Muse Code", "Muse durable event envelope schema"
+    if any(is_pi_header(record) for record in records):
+        return "Pi", "Pi session header schema"
     if any(record.get("type") == "system" and record.get("subtype") == "init"
            and "session_id" in record and "apiKeySource" in record for record in records):
         return "Cursor", "Cursor CLI stream initialization schema"
@@ -370,6 +378,9 @@ def _detect_jsonl(path: Path, hint: str | None) -> SessionSource | SessionInputI
     if tool == "Muse Code":
         artifact_type = "muse_session_jsonl"
         parser = "muse_durable_events"
+    elif tool == "Pi":
+        artifact_type = "pi_session_jsonl"
+        parser = "pi_session_tree"
     elif tool == "Cursor":
         artifact_type = "agent_transcript_jsonl"
         parser = "cursor_agent_transcript"
@@ -514,6 +525,12 @@ def _local_candidate_paths(home: Path, tool: str) -> tuple[Path, list[Path]]:
     if tool == "Muse Code":
         root = home / ".local/share/muse/sessions"
         paths = [] if root.is_symlink() else list(root.glob("**/session.jsonl"))
+    elif tool == "Pi":
+        root = home / ".pi" / "agent"
+        if root.is_symlink() or root.parent.is_symlink():
+            return root, []
+        # Pi v0.30.0 wrote sessions directly under the agent directory; later versions migrate them.
+        paths = list((root / "sessions").glob("**/*.jsonl")) + list(root.glob("*.jsonl"))
     elif tool == "OpenCode":
         root = home / ".local" / "share" / "opencode"
         paths = [] if root.is_symlink() else [root / "opencode.db"]

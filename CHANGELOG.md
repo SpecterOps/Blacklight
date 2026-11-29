@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Pi coding agent (`pi`, aliases `pi-coding-agent` and `pi-agent`) support across Scout, Defender Rules, and Session Analysis. Scout enumerates known `~/.pi/agent` auth, config, MCP, session, skill, extension, tool, cache, and log paths without reading their contents. Session Analysis parses Pi JSONL session trees (format version 3 and earlier), including abandoned branches, compaction summaries, and Pi v0.30.0 sessions stored directly under `~/.pi/agent`. Unknown entry and message types are skipped.
+
 ## [0.2.7] - 2026-11-24
 
 ### Added

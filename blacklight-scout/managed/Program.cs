@@ -93,7 +93,7 @@ namespace Blacklight.Scout.Managed
         private static readonly TimeSpan RegexTimeout = TimeSpan.FromMilliseconds(250);
         private static readonly List<SessionCandidate> TopSessions = new List<SessionCandidate>();
         private static readonly List<SessionCandidate> LargestSessions = new List<SessionCandidate>();
-        private static readonly int[] SessionArtifactCounts = new int[10];
+        private static readonly int[] SessionArtifactCounts = new int[11];
         private static readonly HashSet<string> SeenSessionArtifacts = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private static int _sessionEntriesScanned;
         private static bool _sessionScanPartial;
@@ -347,6 +347,7 @@ namespace Blacklight.Scout.Managed
             if (EqualsCi(tool, "kiro")) return EqualsCi(filter, "kiro-cli");
             if (EqualsCi(tool, "opencode")) return EqualsCi(filter, "opencode-ai");
             if (EqualsCi(tool, "muse_code")) return EqualsCi(filter, "muse") || EqualsCi(filter, "muse-code");
+            if (EqualsCi(tool, "pi")) return EqualsCi(filter, "pi-coding-agent") || EqualsCi(filter, "pi-agent");
             return false;
         }
 
@@ -470,7 +471,8 @@ namespace Blacklight.Scout.Managed
                 EqualsCi(result.Tool, "strands") ||
                 EqualsCi(result.Tool, "kiro") ||
                 EqualsCi(result.Tool, "opencode") ||
-                EqualsCi(result.Tool, "muse_code"))
+                EqualsCi(result.Tool, "muse_code") ||
+                EqualsCi(result.Tool, "pi"))
             {
                 AddSafeSignal(result, "inspection=deferred");
                 return;
@@ -898,7 +900,7 @@ namespace Blacklight.Scout.Managed
 
         private static IEnumerable<string> ToolPresentationOrder(List<Result> rows)
         {
-            var preferred = new[] { "codex", "claude_code", "cursor", "antigravity_cli", "grok", "devin", "strands", "kiro", "opencode", "muse_code" };
+            var preferred = new[] { "codex", "claude_code", "cursor", "antigravity_cli", "grok", "devin", "strands", "kiro", "opencode", "muse_code", "pi" };
             var present = new HashSet<string>(rows.Select(result => result.Tool), StringComparer.Ordinal);
             foreach (var tool in preferred) if (present.Remove(tool)) yield return tool;
             foreach (var tool in present.OrderBy(value => value, StringComparer.Ordinal)) yield return tool;
@@ -916,6 +918,7 @@ namespace Blacklight.Scout.Managed
             if (tool == "kiro") return "KIRO";
             if (tool == "opencode") return "OPENCODE";
             if (tool == "muse_code") return "MUSE CODE";
+            if (tool == "pi") return "PI";
             return tool.Replace('_', ' ').ToUpperInvariant();
         }
 
@@ -1234,6 +1237,7 @@ namespace Blacklight.Scout.Managed
             if (EqualsCi(tool, "kiro")) return 7;
             if (EqualsCi(tool, "opencode")) return 8;
             if (EqualsCi(tool, "muse_code")) return 9;
+            if (EqualsCi(tool, "pi")) return 10;
             return -1;
         }
 
@@ -1316,7 +1320,7 @@ namespace Blacklight.Scout.Managed
         private static void RetainSessionCandidate(List<SessionCandidate> candidates, SessionCandidate candidate, bool largestFirst)
         {
             candidates.Add(candidate);
-            var order = new[] { "codex", "claude_code", "cursor", "antigravity_cli", "grok", "devin", "strands", "kiro", "opencode", "muse_code" };
+            var order = new[] { "codex", "claude_code", "cursor", "antigravity_cli", "grok", "devin", "strands", "kiro", "opencode", "muse_code", "pi" };
             candidates.Sort((left, right) =>
             {
                 var toolComparison = Array.IndexOf(order, left.Tool).CompareTo(Array.IndexOf(order, right.Tool));

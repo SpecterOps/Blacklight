@@ -242,6 +242,14 @@ int bl_loader_filter_tool(const char *value, int value_len, const char **canonic
         }
         return 1;
     }
+    if (bl_ascii_equal_n(value, value_len, "pi") ||
+        bl_ascii_equal_n(value, value_len, "pi-coding-agent") ||
+        bl_ascii_equal_n(value, value_len, "pi-agent")) {
+        if (canonical) {
+            *canonical = "pi";
+        }
+        return 1;
+    }
     if (bl_ascii_equal_n(value, value_len, "antigravity") ||
         bl_ascii_equal_n(value, value_len, "antigravity_cli") ||
         bl_ascii_equal_n(value, value_len, "antigravity-cli") ||
@@ -296,6 +304,11 @@ static int bl_tool_filter_matches(const char *csv, int csv_len, const char *tool
     if (bl_ascii_equals(tool, "muse_code") &&
         (bl_csv_contains_token(csv, csv_len, "muse") ||
          bl_csv_contains_token(csv, csv_len, "muse-code"))) {
+        return 1;
+    }
+    if (bl_ascii_equals(tool, "pi") &&
+        (bl_csv_contains_token(csv, csv_len, "pi-coding-agent") ||
+         bl_csv_contains_token(csv, csv_len, "pi-agent"))) {
         return 1;
     }
     return 0;

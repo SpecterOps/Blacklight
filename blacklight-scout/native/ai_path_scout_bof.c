@@ -21,7 +21,7 @@
 #define MAX_BOF_TRIAGE_TARGETS 256
 #define BOF_SESSION_SCAN_LIMIT 10000
 #define BOF_SESSION_SCAN_MAX_DEPTH 32
-#define BOF_SESSION_TOOL_COUNT 10
+#define BOF_SESSION_TOOL_COUNT 11
 #define BOF_TOP_SESSIONS_PER_TOOL 3
 #define BOF_TOP_SESSION_COUNT (BOF_SESSION_TOOL_COUNT * BOF_TOP_SESSIONS_PER_TOOL)
 #define BOF_DYNAMIC_DISCOVERY_LIMIT 5000
@@ -377,6 +377,7 @@ static int session_tool_slot(const char *tool) {
     if (ascii_equal_n_ci(tool, length, "kiro")) return 7;
     if (ascii_equal_n_ci(tool, length, "opencode")) return 8;
     if (ascii_equal_n_ci(tool, length, "muse_code")) return 9;
+    if (ascii_equal_n_ci(tool, length, "pi")) return 10;
     return -1;
 }
 

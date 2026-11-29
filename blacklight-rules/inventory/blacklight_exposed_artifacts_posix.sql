@@ -72,7 +72,13 @@ targets(tool, family, relative_path) AS (
     ('muse_code', 'auth', '/.config/muse/auth.json'),
     ('muse_code', 'config', '/.config/muse/settings.json'),
     ('muse_code', 'config', '/.config/muse/trust.json'),
-    ('muse_code', 'sessions', '/.local/share/muse/session-index.db')
+    ('muse_code', 'sessions', '/.local/share/muse/session-index.db'),
+    ('pi', 'config', '/.pi/agent/settings.json'),
+    ('pi', 'auth', '/.pi/agent/auth.json'),
+    ('pi', 'auth', '/.pi/agent/mcp-auth.json'),
+    ('pi', 'auth', '/.pi/agent/oauth.json'),
+    ('pi', 'config', '/.pi/agent/models.json'),
+    ('pi', 'mcp', '/.pi/agent/mcp.json')
 )
 SELECT
   targets.tool,
