@@ -2,11 +2,12 @@ from __future__ import annotations
 
 import fnmatch
 import json
+import os
 import sqlite3
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any, Iterable, Mapping
 
 import zstandard
 
@@ -14,9 +15,16 @@ from .common import open_session_text
 from .progress import AnalysisProgress, ProgressCallback
 from .sqlite_input import sqlite_snapshot
 from .muse_sessions import is_muse_record
+from .pi_sessions import (
+    PI_AGENT_DIR_ENV,
+    PI_SESSION_DIR_ENV,
+    is_pi_header,
+    normalize_pi_env_root,
+    pi_settings_session_dir,
+)
 
 
-SUPPORTED_TOOLS = ("codex", "claude", "cursor", "antigravity_cli", "grok", "opencode", "muse_code")
+SUPPORTED_TOOLS = ("codex", "claude", "cursor", "antigravity_cli", "grok", "opencode", "muse_code", "pi")
 _TOOL_NAMES = {
     "codex": "Codex",
     "claude": "Claude Code",
@@ -30,9 +38,12 @@ _TOOL_NAMES = {
     "opencode": "OpenCode",
     "muse_code": "Muse Code",
     "muse code": "Muse Code",
+    "pi": "Pi",
+    "pi coding agent": "Pi",
+    "pi agent": "Pi",
 }
 _GROK_CHAT_NAMES = {"summary.json", "updates.jsonl", "chat_history.jsonl", "prompt_history.jsonl"}
-_LOCAL_TOOL_ORDER = ("Codex", "Claude Code", "Cursor", "Antigravity CLI", "Grok", "OpenCode", "Muse Code")
+_LOCAL_TOOL_ORDER = ("Codex", "Claude Code", "Cursor", "Antigravity CLI", "Grok", "OpenCode", "Muse Code", "Pi")
 
 
 @dataclass(frozen=True)
@@ -153,6 +164,8 @@ def _source(
 def _path_tool(path: Path) -> tuple[str | None, str | None]:
     text = "/" + path.as_posix().lower().strip("/") + "/"
     name = path.name.lower()
+    if "/.pi/agent/" in text:
+        return "Pi", "recognized Pi agent directory"
     if "/.codex/" in text or "codex" in name:
         return "Codex", "recognized Codex filename or surrounding path"
     if "/.claude/" in text or "claude" in name:
@@ -306,6 +319,8 @@ def _strong_jsonl_tool(records: Iterable[dict[str, Any]]) -> tuple[str | None, s
     sources = {str(record.get("source", "")).lower() for record in records}
     if any(is_muse_record(record) for record in records):
         return "Muse Code", "Muse durable event envelope schema"
+    if any(is_pi_header(record) for record in records):
+        return "Pi", "Pi session header schema"
     if any(record.get("type") == "system" and record.get("subtype") == "init"
            and "session_id" in record and "apiKeySource" in record for record in records):
         return "Cursor", "Cursor CLI stream initialization schema"
@@ -370,6 +385,9 @@ def _detect_jsonl(path: Path, hint: str | None) -> SessionSource | SessionInputI
     if tool == "Muse Code":
         artifact_type = "muse_session_jsonl"
         parser = "muse_durable_events"
+    elif tool == "Pi":
+        artifact_type = "pi_session_jsonl"
+        parser = "pi_session_tree"
     elif tool == "Cursor":
         artifact_type = "agent_transcript_jsonl"
         parser = "cursor_agent_transcript"
@@ -514,6 +532,12 @@ def _local_candidate_paths(home: Path, tool: str) -> tuple[Path, list[Path]]:
     if tool == "Muse Code":
         root = home / ".local/share/muse/sessions"
         paths = [] if root.is_symlink() else list(root.glob("**/session.jsonl"))
+    elif tool == "Pi":
+        root = home / ".pi" / "agent"
+        if root.is_symlink() or root.parent.is_symlink():
+            return root, []
+        # Pi v0.30.0 wrote sessions directly under the agent directory; later versions migrate them.
+        paths = list((root / "sessions").glob("**/*.jsonl")) + list(root.glob("*.jsonl"))
     elif tool == "OpenCode":
         root = home / ".local" / "share" / "opencode"
         paths = [] if root.is_symlink() else [root / "opencode.db"]
@@ -566,6 +590,50 @@ def _local_candidate_paths(home: Path, tool: str) -> tuple[Path, list[Path]]:
     return root, paths
 
 
+def _has_link(path: Path, stop: Path | None = None) -> bool:
+    """True if path or a parent (up to, not including, stop) is a symbolic link."""
+    for part in (path, *path.parents):
+        if stop is not None and part == stop:
+            return False
+        if part.is_symlink():
+            return True
+    return False
+
+
+def _pi_relocated_roots(home: Path, environ: Mapping[str, str]) -> list[tuple[str, str, Path | None, str]]:
+    """Pi agent/session directories outside ~/.pi/agent, as (label, raw value, root, kind).
+
+    Sources, from Pi 1.7.0 main.js and config.js: PI_CODING_AGENT_DIR (replaces
+    ~/.pi/agent), PI_CODING_AGENT_SESSION_DIR, and the global settings.json
+    ``sessionDir`` in each agent directory. Pi uses one of them at a time, but older
+    sessions can remain in any of them, so every one is checked. A value Pi would
+    resolve against its own working directory has root None.
+    """
+    windows = os.name == "nt"
+    default_agent = home / ".pi" / "agent"
+    roots: list[tuple[str, str, Path | None, str]] = []
+    agent_dirs = [("", default_agent)]
+    raw_agent = environ.get(PI_AGENT_DIR_ENV, "")
+    if raw_agent:
+        resolved = normalize_pi_env_root(raw_agent, str(home), windows=windows)
+        root = Path(resolved) if resolved else None
+        roots.append((f"Pi ({PI_AGENT_DIR_ENV})", raw_agent, root, "agent"))
+        if root is not None:
+            agent_dirs.append((f"{PI_AGENT_DIR_ENV} ", root))
+    raw_sessions = environ.get(PI_SESSION_DIR_ENV, "")
+    if raw_sessions:
+        resolved = normalize_pi_env_root(raw_sessions, str(home), windows=windows)
+        roots.append((f"Pi ({PI_SESSION_DIR_ENV})", raw_sessions, Path(resolved) if resolved else None, "sessions"))
+    for prefix, agent_dir in agent_dirs:
+        if _has_link(agent_dir):
+            continue
+        raw_setting = pi_settings_session_dir(agent_dir / "settings.json")
+        if raw_setting:
+            resolved = normalize_pi_env_root(raw_setting, str(home), windows=windows)
+            roots.append((f"Pi ({prefix}sessionDir setting)", raw_setting, Path(resolved) if resolved else None, "sessions"))
+    return roots
+
+
 def discover_local_session_inputs(
     home_path: str | Path | None = None,
     *,
@@ -575,7 +643,14 @@ def discover_local_session_inputs(
     includes: Iterable[str] = (),
     excludes: Iterable[str] = (),
     progress_callback: ProgressCallback | None = None,
+    environ: Mapping[str, str] | None = None,
 ) -> SessionInputDiscovery:
+    """Discover session files under known agent roots in a home directory.
+
+    Pi directory variables are read from ``environ``. If it is omitted, this
+    process's environment is used only when ``home_path`` is the current user's
+    home, because another account's overrides are not visible here.
+    """
     progress = AnalysisProgress(progress_callback)
     progress.start("Discovering files")
     home = Path(home_path).expanduser() if home_path is not None else Path.home()
@@ -586,7 +661,10 @@ def discover_local_session_inputs(
         raise ValueError("--max-files and --max-file-size must be positive integers")
     selected_tool = normalize_tool_hint(tool)
     result = SessionInputDiscovery(input_path=home, scan_scope="local agent session roots")
+    if environ is None:
+        environ = os.environ if home == Path.home().resolve() else {}
     buckets: dict[str, list[Path]] = {}
+    bucket_tools: dict[str, str] = {}
     for name in _LOCAL_TOOL_ORDER:
         if selected_tool and name != selected_tool:
             continue
@@ -605,7 +683,46 @@ def discover_local_session_inputs(
                     accepted.append(path)
         accepted = sorted(set(accepted), key=lambda path: (-path.stat().st_mtime_ns, path.as_posix()))
         buckets[name] = accepted
+        bucket_tools[name] = name
         result.local_roots[name] = {"path": str(root), "status": status, "candidate_count": len(accepted), "examined_count": 0}
+        if name == "Pi":
+            seen_roots = {root}
+            seen_paths = set(accepted)
+            for label, raw, extra_root, kind in _pi_relocated_roots(home, environ):
+                if extra_root is not None and extra_root in seen_roots:
+                    continue
+                extra: list[Path] = []
+                if extra_root is None:
+                    extra_status = "unresolved"
+                elif _has_link(extra_root):
+                    extra_status = "symlink_skipped"
+                    result.skipped_links += 1
+                elif extra_root.is_dir():
+                    extra_status = "present"
+                    seen_roots.add(extra_root)
+                    # A custom session directory holds session files directly; an agent
+                    # directory has the same layout as ~/.pi/agent.
+                    found = list(extra_root.glob("*.jsonl"))
+                    if kind == "agent":
+                        found += list((extra_root / "sessions").glob("**/*.jsonl"))
+                    for path in found:
+                        if _has_link(path, extra_root):
+                            result.skipped_links += 1
+                            continue
+                        if path not in seen_paths and path.is_file() and _matches_patterns(path, extra_root, includes, excludes):
+                            seen_paths.add(path)
+                            extra.append(path)
+                else:
+                    extra_status = "absent"
+                extra = sorted(extra, key=lambda path: (-path.stat().st_mtime_ns, path.as_posix()))
+                buckets[label] = extra
+                bucket_tools[label] = name
+                result.local_roots[label] = {
+                    "path": str(extra_root) if extra_root is not None else raw,
+                    "status": extra_status,
+                    "candidate_count": len(extra),
+                    "examined_count": 0,
+                }
     progress.start("Identifying supported artifacts", min(max_files, sum(len(paths) for paths in buckets.values())))
     positions = {name: 0 for name in buckets}
     while result.files_examined < max_files:
@@ -618,7 +735,7 @@ def discover_local_session_inputs(
             positions[name] += 1
             result.files_examined += 1
             result.local_roots[name]["examined_count"] += 1
-            _inspect_session_path(result, path, name, max_file_size, local_candidate=True)
+            _inspect_session_path(result, path, bucket_tools[name], max_file_size, local_candidate=True)
             progress.advance()
             progressed = True
             if result.files_examined >= max_files:

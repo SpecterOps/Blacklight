@@ -50,6 +50,8 @@ typedef void (*bl_emit_fn)(const char *tool, const char *family, const char *typ
 #define BL_RELOC_DEVIN_SESSION_STORE_FILES (1u << 1)
 #define BL_RELOC_KIRO_HOME (1u << 2)
 #define BL_RELOC_KIRO_SESSIONS_DIR (1u << 3)
+#define BL_RELOC_PI_CODING_AGENT_DIR (1u << 4)
+#define BL_RELOC_PI_CODING_AGENT_SESSION_DIR (1u << 5)
 
 typedef struct {
     const char *family;
@@ -62,6 +64,10 @@ extern const bl_env_relative_target_t BL_KIRO_HOME_TARGETS[];
 extern const size_t BL_KIRO_HOME_TARGETS_COUNT;
 extern const bl_env_relative_target_t BL_KIRO_SESSIONS_DIR_TARGETS[];
 extern const size_t BL_KIRO_SESSIONS_DIR_TARGETS_COUNT;
+extern const bl_env_relative_target_t BL_PI_CODING_AGENT_DIR_TARGETS[];
+extern const size_t BL_PI_CODING_AGENT_DIR_TARGETS_COUNT;
+extern const bl_env_relative_target_t BL_PI_CODING_AGENT_SESSION_DIR_TARGETS[];
+extern const size_t BL_PI_CODING_AGENT_SESSION_DIR_TARGETS_COUNT;
 /* Home-relative Devin session roots to treat as sessions when
  * DEVIN_SESSION_STORE=files and DEVIN_SESSIONS_DIR is unset. */
 extern const char *const BL_DEVIN_DEFAULT_SESSION_ROOTS[];
@@ -72,6 +78,12 @@ int bl_loader_filter_tool(const char *value, int value_len, const char **canonic
 const char *bl_parser_hint_for_family(const char *family);
 const char *bl_triage_parser_hint(const char *family, int sqlite_path);
 int bl_triage_priority_tier(const char *family, int secret_like_path);
+/* Resolve a PI_CODING_AGENT_DIR / PI_CODING_AGENT_SESSION_DIR value the way Pi does
+ * ("~", file:// URLs, and on Windows Git Bash drive paths). Narrow strings use
+ * POSIX rules, wide strings Windows rules. Returns 0 when Pi would not resolve it
+ * to an absolute path without its own working directory. */
+int bl_normalize_pi_env_root(const char *value, const char *home, char *out, size_t out_size);
+int bl_normalize_pi_env_root_w(const wchar_t *value, const wchar_t *home, wchar_t *out, size_t out_chars);
 /* Format set relocatable env names (not values) into buffer. Returns 1 if any. */
 int bl_relocatable_env_summary(unsigned int flags, char *buffer, size_t buffer_size);
 int bl_ascii_equals_ci(const char *left, const char *right);

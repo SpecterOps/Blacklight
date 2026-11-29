@@ -143,7 +143,7 @@ def _rank_sessions(targeting: dict[str, Any], reference_time: datetime) -> list[
 
 
 def _top_sessions_per_tool(ranked: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    order = ("codex", "claude", "cursor", "antigravity_cli", "grok", "opencode", "muse_code")
+    order = ("codex", "claude", "cursor", "antigravity_cli", "grok", "opencode", "muse_code", "pi")
     return [row for tool in order for row in ranked if row["tool"] == tool and row["tool_rank"] <= 5]
 
 

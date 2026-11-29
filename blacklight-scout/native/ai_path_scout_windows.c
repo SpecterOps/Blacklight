@@ -35,7 +35,7 @@ static int g_auto_select_count = 0;
 #define BL_SCOUT_VERSION "0.2.7"
 #define BL_SESSION_SCAN_LIMIT 10000
 #define BL_SESSION_SCAN_MAX_DEPTH 32
-#define BL_SESSION_TOOL_COUNT 10
+#define BL_SESSION_TOOL_COUNT 11
 #define BL_TOP_SESSIONS_PER_TOOL 3
 #define BL_TOP_SESSION_COUNT (BL_SESSION_TOOL_COUNT * BL_TOP_SESSIONS_PER_TOOL)
 #define BL_MAX_CHILD_COUNT_DEPTH 4
@@ -499,6 +499,7 @@ static int session_tool_slot(const char *tool) {
     if (strcmp(tool, "kiro") == 0) return 7;
     if (strcmp(tool, "opencode") == 0) return 8;
     if (strcmp(tool, "muse_code") == 0) return 9;
+    if (strcmp(tool, "pi") == 0) return 10;
     return -1;
 }
 
@@ -940,7 +941,8 @@ static void inspect_known_artifact(bl_operator_target_t *target) {
         target_tool_is(target, "strands") ||
         target_tool_is(target, "kiro") ||
         target_tool_is(target, "opencode") ||
-        target_tool_is(target, "muse_code")) {
+        target_tool_is(target, "muse_code") ||
+        target_tool_is(target, "pi")) {
         append_safe_signal(target, "inspection", "deferred");
         return;
     }
@@ -1085,6 +1087,7 @@ static const char *tool_display_name(const char *tool) {
     if (strcmp(tool, "kiro") == 0) return "KIRO";
     if (strcmp(tool, "opencode") == 0) return "OPENCODE";
     if (strcmp(tool, "muse_code") == 0) return "MUSE CODE";
+    if (strcmp(tool, "pi") == 0) return "PI";
     return tool;
 }
 
@@ -1136,7 +1139,7 @@ static int target_signal_count(const bl_operator_target_t *target, const char *p
 }
 
 static void print_assessment_summary(void) {
-    static const char *tools[] = {"codex", "claude_code", "cursor", "antigravity_cli", "grok", "devin", "strands", "kiro", "opencode", "muse_code"};
+    static const char *tools[] = {"codex", "claude_code", "cursor", "antigravity_cli", "grok", "devin", "strands", "kiro", "opencode", "muse_code", "pi"};
     int i;
     int tool_count = 0, auth_count = 0, trusted = 0, sessions = 0, session_artifacts = 0;
     int partial = g_operator_target_overflow || g_dynamic_scan_partial || g_session_scan_partial;
@@ -1686,7 +1689,7 @@ static void print_session_files(const char *heading, const bl_session_candidate_
 }
 
 static void print_operator_triage_summary(void) {
-    static const char *tools[] = {"codex", "claude_code", "cursor", "antigravity_cli", "grok", "devin", "strands", "kiro", "opencode", "muse_code"};
+    static const char *tools[] = {"codex", "claude_code", "cursor", "antigravity_cli", "grok", "devin", "strands", "kiro", "opencode", "muse_code", "pi"};
     int i;
     printf("[i] Blacklight endpoint assessment\n[i]\n");
     if (g_operator_target_count <= 0) {
@@ -1887,6 +1890,7 @@ static void scan_relocatable_env_targets(bl_scan_results_t *results, const bl_sc
     wchar_t env_value[BL_MAX_PATH_LEN];
     wchar_t profile[BL_MAX_PATH_LEN];
     wchar_t path[BL_MAX_PATH_LEN];
+    wchar_t pi_root[BL_MAX_PATH_LEN];
     char store_value[64];
     size_t i;
     DWORD store_needed;
@@ -1934,6 +1938,40 @@ static void scan_relocatable_env_targets(bl_scan_results_t *results, const bl_sc
             env_value,
             BL_KIRO_SESSIONS_DIR_TARGETS,
             BL_KIRO_SESSIONS_DIR_TARGETS_COUNT,
+            results,
+            filters
+        );
+    }
+    if (windows_get_env_w(L"PI_CODING_AGENT_DIR", env_value, BL_MAX_PATH_LEN)) {
+        g_relocatable_env_flags |= BL_RELOC_PI_CODING_AGENT_DIR;
+        if (!windows_get_env_w(L"USERPROFILE", profile, BL_MAX_PATH_LEN)) {
+            profile[0] = L'\0';
+        }
+    }
+    if ((g_relocatable_env_flags & BL_RELOC_PI_CODING_AGENT_DIR) &&
+        bl_normalize_pi_env_root_w(env_value, profile, pi_root, BL_MAX_PATH_LEN)) {
+        windows_report_env_targets(
+            "pi",
+            pi_root,
+            BL_PI_CODING_AGENT_DIR_TARGETS,
+            BL_PI_CODING_AGENT_DIR_TARGETS_COUNT,
+            results,
+            filters
+        );
+    }
+    if (windows_get_env_w(L"PI_CODING_AGENT_SESSION_DIR", env_value, BL_MAX_PATH_LEN)) {
+        g_relocatable_env_flags |= BL_RELOC_PI_CODING_AGENT_SESSION_DIR;
+        if (!windows_get_env_w(L"USERPROFILE", profile, BL_MAX_PATH_LEN)) {
+            profile[0] = L'\0';
+        }
+    }
+    if ((g_relocatable_env_flags & BL_RELOC_PI_CODING_AGENT_SESSION_DIR) &&
+        bl_normalize_pi_env_root_w(env_value, profile, pi_root, BL_MAX_PATH_LEN)) {
+        windows_report_env_targets(
+            "pi",
+            pi_root,
+            BL_PI_CODING_AGENT_SESSION_DIR_TARGETS,
+            BL_PI_CODING_AGENT_SESSION_DIR_TARGETS_COUNT,
             results,
             filters
         );

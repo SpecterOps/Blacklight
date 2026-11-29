@@ -44,7 +44,10 @@ mkdir -p \
   "$fixture_home/.local/share/muse/crashes" \
   "$fixture_home/.local/share/muse/local-tracing" \
   "$fixture_home/.local/share/muse/model-catalog" \
-  "$fixture_home/.muse/projects"
+  "$fixture_home/.muse/projects" \
+  "$fixture_home/.pi/agent/sessions/--work-fixture--" \
+  "$fixture_home/.pi/agent/skills" \
+  "$fixture_home/.pi/agent/extensions"
 touch \
   "$fixture_home/.cursor/projects/workspace/.workspace-trusted" \
   "$fixture_home/.codex/thread_history_1.sqlite" \
@@ -80,7 +83,11 @@ touch \
   "$fixture_home/.config/muse/settings.json" \
   "$fixture_home/.config/muse/auth.json" \
   "$fixture_home/.config/muse/trust.json" \
-  "$fixture_home/.local/share/muse/session-index.db"
+  "$fixture_home/.local/share/muse/session-index.db" \
+  "$fixture_home/.pi/agent/settings.json" \
+  "$fixture_home/.pi/agent/auth.json" \
+  "$fixture_home/.pi/agent/models.json" \
+  "$fixture_home/.pi/agent/mcp.json"
 printf '%s\n' 'prefix_rule(pattern=["git", "diff"], decision="deny")' > "$fixture_home/.codex/rules/project.rules"
 printf '%s\n' '{}' > "$fixture_home/.claude/projects/project with space/.mcp.json"
 printf '%s\n' '{}' > "$fixture_home/.cursor/projects/workspace/.mcp.json"
@@ -167,7 +174,11 @@ for recon_path in \
   "$fixture_home/.config/muse/auth.json" \
   "$fixture_home/.local/share/muse" \
   "$fixture_home/.local/share/muse/session-index.db" \
-  "$fixture_home/.muse/projects"; do
+  "$fixture_home/.muse/projects" \
+  "$fixture_home/.pi/agent" \
+  "$fixture_home/.pi/agent/auth.json" \
+  "$fixture_home/.pi/agent/settings.json" \
+  "$fixture_home/.pi/agent/sessions"; do
   echo "$output" | grep -Fq "$recon_path" || {
     echo "smoke test failed: missing reconnaissance path $recon_path" >&2
     exit 1
@@ -294,23 +305,33 @@ reloc_home="$(mktemp -d)"
 reloc_devin="$(mktemp -d)"
 reloc_kiro="$(mktemp -d)"
 reloc_kiro_sessions="$(mktemp -d)"
-trap 'rm -rf "$fixture_home" "$reloc_home" "$reloc_devin" "$reloc_kiro" "$reloc_kiro_sessions"' EXIT
+# Pi values use the "~" and file:// forms Pi itself resolves (Pi 1.7.0 normalizePath).
+reloc_pi="$reloc_home/moved pi"
+reloc_pi_sessions_base="$(mktemp -d)"
+reloc_pi_sessions="$reloc_pi_sessions_base/pi sessions"
+trap 'rm -rf "$fixture_home" "$reloc_home" "$reloc_devin" "$reloc_kiro" "$reloc_kiro_sessions" "$reloc_pi_sessions_base"' EXIT
 mkdir -p \
   "$reloc_devin" \
   "$reloc_kiro/sessions/cli" \
   "$reloc_kiro/memories" \
   "$reloc_kiro/settings" \
-  "$reloc_kiro_sessions/cli"
+  "$reloc_kiro_sessions/cli" \
+  "$reloc_pi/sessions" \
+  "$reloc_pi_sessions"
 touch "$reloc_devin/sessions.db" "$reloc_devin/sessions.db-wal" "$reloc_devin/sessions.db-shm"
+printf '%s\n' '{"type":"oauth","access":"BLACKLIGHT_PI_RELOC_CANARY"}' > "$reloc_pi/auth.json"
+printf '%s\n' '{"type":"session","version":3,"id":"BLACKLIGHT_PI_RELOC_CANARY"}' > "$reloc_pi_sessions/s.jsonl"
 reloc_output="$(
   HOME="$reloc_home" \
   DEVIN_SESSIONS_DIR="$reloc_devin" \
   DEVIN_SESSION_STORE=files \
   KIRO_HOME="$reloc_kiro" \
   KIRO_SESSIONS_DIR="$reloc_kiro_sessions" \
+  PI_CODING_AGENT_DIR="~/moved pi" \
+  PI_CODING_AGENT_SESSION_DIR="file://$reloc_pi_sessions_base/pi%20sessions" \
   "$SMOKE_BIN" --verbose
 )"
-echo "$reloc_output" | grep -Fq '[i]   Relocatable env set:  DEVIN_SESSIONS_DIR, DEVIN_SESSION_STORE=files, KIRO_HOME, KIRO_SESSIONS_DIR' || {
+echo "$reloc_output" | grep -Fq '[i]   Relocatable env set:  DEVIN_SESSIONS_DIR, DEVIN_SESSION_STORE=files, KIRO_HOME, KIRO_SESSIONS_DIR, PI_CODING_AGENT_DIR, PI_CODING_AGENT_SESSION_DIR' || {
   echo "smoke test failed: relocatable env summary missing" >&2
   exit 1
 }
@@ -323,11 +344,19 @@ for reloc_path in \
   "$reloc_kiro/sessions/cli" \
   "$reloc_kiro/memories" \
   "$reloc_kiro_sessions" \
-  "$reloc_kiro_sessions/cli"; do
+  "$reloc_kiro_sessions/cli" \
+  "$reloc_pi" \
+  "$reloc_pi/auth.json" \
+  "$reloc_pi/sessions" \
+  "$reloc_pi_sessions"; do
   echo "$reloc_output" | grep -Fq "$reloc_path" || {
     echo "smoke test failed: missing relocated path $reloc_path" >&2
     exit 1
   }
 done
+if echo "$reloc_output" | grep -Fq BLACKLIGHT_PI_RELOC_CANARY; then
+  echo "smoke test failed: relocated Pi file contents were read" >&2
+  exit 1
+fi
 
 echo "POSIX smoke test passed"

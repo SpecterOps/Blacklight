@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Pi coding agent (`pi`, aliases `pi-coding-agent` and `pi-agent`) support across Scout, Defender Rules, and Session Analysis. Scout enumerates known `~/.pi/agent` auth, config, MCP, session, skill, extension, tool, cache, and log paths without reading their contents. Session Analysis parses Pi JSONL session trees (format version 3 and earlier), including abandoned branches, compaction summaries, and Pi v0.30.0 sessions stored directly under `~/.pi/agent`. Unknown entry and message types are skipped.
+- Scout runtime overlays for Pi's `PI_CODING_AGENT_DIR` and `PI_CODING_AGENT_SESSION_DIR` (existence/path enum only), reported under `Relocatable env set` like the Devin and Kiro overlays. Values are resolved as Pi resolves them (`~`, `file://` URLs, and Windows Git Bash/WSL drive paths); relative values are reported but not followed.
+- Session Analysis local mode also checks Pi session directories named by `PI_CODING_AGENT_DIR`, `PI_CODING_AGENT_SESSION_DIR`, and the global `sessionDir` setting, each reported as its own `local_roots` entry.
+
 ## [0.2.7] - 2026-11-24
 
 ### Added

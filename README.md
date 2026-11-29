@@ -6,9 +6,9 @@
 
 Blacklight has two separate phases:
 
-**Scout** performs endpoint triage for Codex, Claude Code, Cursor, Antigravity CLI, Grok, Devin CLI, Strands Agents, Kiro CLI, OpenCode, and Muse Code. Scout does not read session bodies or Grok auth, memory, logs, or terminal logs.
+**Scout** performs endpoint triage for Codex, Claude Code, Cursor, Antigravity CLI, Grok, Devin CLI, Strands Agents, Kiro CLI, OpenCode, Muse Code, and Pi. Scout does not read session bodies or Grok auth, memory, logs, or terminal logs.
 
-**Session Analysis** parses selected Codex, Claude Code, Cursor, Antigravity CLI, Grok, OpenCode, and Muse Code chat artifacts.
+**Session Analysis** parses selected Codex, Claude Code, Cursor, Antigravity CLI, Grok, OpenCode, Muse Code, and Pi chat artifacts.
 
 See the [agent and CLI collection matrix](docs/matrix.md) for artifact coverage by tool and platform.
 
@@ -106,7 +106,7 @@ See the [session analysis guide](docs/session-analysis.md) for input coverage, r
 | [Agent and CLI collection matrix](docs/matrix.md) | Catalog-generated agent, platform, artifact-family, and collection coverage. |
 | [Defender Rules](blacklight-rules/README.md) | Inventory, exposure review, and detections. |
 
-OpenCode V1/V2 SQLite support and Muse durable-event coverage are described in [OpenCode sessions](docs/opencode-sessions.md) and [Muse sessions](docs/muse-sessions.md). Unknown Muse record types are skipped; retention can remove previously stored sessions.
+OpenCode V1/V2 SQLite support and Muse durable-event coverage are described in [OpenCode sessions](docs/opencode-sessions.md) and [Muse sessions](docs/muse-sessions.md). Unknown Muse record types are skipped; retention can remove previously stored sessions. Pi session-tree coverage is described in [Pi sessions](docs/pi-sessions.md).
 
 ## Research and contributions
 

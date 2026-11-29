@@ -205,7 +205,8 @@ not-json
         @{ Id = "strands"; Label = "STRANDS"; Aliases = @("strands-cli", "strands-agents"); Auth = $null; Config = ".strands\cli\config.json"; Session = ".strands\cli\session-roots.json" },
         @{ Id = "kiro"; Label = "KIRO"; Aliases = @("kiro-cli"); Auth = ".local\share\kiro-cli\data.sqlite3"; Config = ".kiro\settings\cli.json"; Session = ".kiro\sessions\canary.jsonl" },
         @{ Id = "opencode"; Label = "OPENCODE"; Aliases = @("opencode-ai"); Auth = ".local\share\opencode\auth.json"; Config = ".config\opencode\opencode.json"; Session = ".local\share\opencode\project\canary.jsonl" },
-        @{ Id = "muse_code"; Label = "MUSE CODE"; Aliases = @("muse", "muse-code"); Auth = ".config\muse\auth.json"; Config = ".config\muse\settings.json"; Session = ".local\share\muse\sessions\canary.jsonl" }
+        @{ Id = "muse_code"; Label = "MUSE CODE"; Aliases = @("muse", "muse-code"); Auth = ".config\muse\auth.json"; Config = ".config\muse\settings.json"; Session = ".local\share\muse\sessions\canary.jsonl" },
+        @{ Id = "pi"; Label = "PI"; Aliases = @("pi-coding-agent", "pi-agent"); Auth = ".pi\agent\auth.json"; Config = ".pi\agent\settings.json"; Session = ".pi\agent\sessions\--work-fixture--\canary.jsonl" }
     )
     foreach ($tool in $reconTools) {
         foreach ($relativePath in @($tool.Auth, $tool.Config, $tool.Session)) {
@@ -248,6 +249,60 @@ not-json
     $assembly = [Reflection.Assembly]::LoadFile((Resolve-Path -LiteralPath $managed).Path)
     $entryType = $assembly.GetType("Blacklight.Scout.Managed.Program", $true)
     $entry = $entryType.GetMethod("Main", [Reflection.BindingFlags]::Static -bor [Reflection.BindingFlags]::NonPublic)
+
+    # Pi directory overrides. The managed resolver must give the shared vector results (the
+    # Python and native resolvers are tested against the same file), and both executables must
+    # follow "~" and file:// values identically, without reading the relocated files.
+    $piVectorPath = Join-Path $PSScriptRoot "..\..\blacklight\tests\fixtures\pi_env_root_vectors.json"
+    $piVectors = (Get-Content -LiteralPath $piVectorPath -Raw -Encoding UTF8 | ConvertFrom-Json).vectors
+    $normalizePi = $entryType.GetMethod("NormalizePiEnvRoot", [Reflection.BindingFlags]::Static -bor [Reflection.BindingFlags]::NonPublic)
+    if ($null -eq $normalizePi) { throw "Managed Scout has no NormalizePiEnvRoot" }
+    foreach ($vector in $piVectors) {
+        $resolved = $normalizePi.Invoke($null, [object[]]@([string]$vector.value, [string]$vector.home, [bool]$vector.windows))
+        if ($resolved -cne $vector.expected) {
+            throw "Managed Pi root resolver diverged for $($vector | ConvertTo-Json -Compress): got '$resolved'"
+        }
+    }
+    $piProfile = Join-Path $fixture "pi-reloc-profile"
+    $piMoved = Join-Path $piProfile "moved pi"
+    $piFlat = Join-Path $fixture "pi flat sessions"
+    New-Item -ItemType Directory -Force -Path (Join-Path $piMoved "sessions"), $piFlat | Out-Null
+    [IO.File]::WriteAllText((Join-Path $piMoved "auth.json"), '{"access":"PI_RELOC_BODY_CANARY"}')
+    [IO.File]::WriteAllText((Join-Path $piFlat "s.jsonl"), '{"type":"session","id":"PI_RELOC_BODY_CANARY"}')
+    $env:USERPROFILE = $piProfile
+    $env:PI_CODING_AGENT_DIR = "~/moved pi"
+    $env:PI_CODING_AGENT_SESSION_DIR = ([Uri]$piFlat).AbsoluteUri
+    try {
+        $piOutputs = @()
+        foreach ($exe in @($native, $managed)) {
+            $piOutput = (& $exe --include-tool pi) -join "`n"
+            if ($LASTEXITCODE -ne 0 -or $piOutput -notmatch [regex]::Escape("Relocatable env set:  PI_CODING_AGENT_DIR, PI_CODING_AGENT_SESSION_DIR")) {
+                throw "$exe did not report the Pi relocation variables:`n$piOutput"
+            }
+            foreach ($piPath in @((Join-Path $piMoved "auth.json"), (Join-Path $piMoved "sessions"), $piFlat)) {
+                if (-not $piOutput.Contains($piPath)) { throw "$exe did not follow relocated Pi path $($piPath):`n$piOutput" }
+            }
+            if ($piOutput.Contains("PI_RELOC_BODY_CANARY")) { throw "$exe read a relocated Pi file" }
+            $piOutputs += $piOutput
+        }
+        if ($piOutputs[0] -ne $piOutputs[1]) { throw "Native/managed Pi relocation parity failed:`nNative:`n$($piOutputs[0])`nManaged:`n$($piOutputs[1])" }
+        # A relative value depends on Pi's working directory: flag it, do not guess a location.
+        # A default-location file keeps the assessment summary (and its relocation line) in the output.
+        New-Item -ItemType Directory -Force -Path (Join-Path $piProfile ".pi\agent") | Out-Null
+        [IO.File]::WriteAllText((Join-Path $piProfile ".pi\agent\settings.json"), "{}")
+        $env:PI_CODING_AGENT_DIR = "moved pi"
+        Remove-Item Env:PI_CODING_AGENT_SESSION_DIR
+        foreach ($exe in @($native, $managed)) {
+            $piOutput = (& $exe --include-tool pi) -join "`n"
+            if ($LASTEXITCODE -ne 0 -or $piOutput -notmatch [regex]::Escape("Relocatable env set:  PI_CODING_AGENT_DIR") -or $piOutput.Contains($piMoved)) {
+                throw "$exe mishandled a relative PI_CODING_AGENT_DIR:`n$piOutput"
+            }
+        }
+    }
+    finally {
+        $env:USERPROFILE = $fixture
+        Remove-Item Env:PI_CODING_AGENT_DIR, Env:PI_CODING_AGENT_SESSION_DIR -ErrorAction SilentlyContinue
+    }
     $originalOut = [Console]::Out
     $originalErr = [Console]::Error
     try {

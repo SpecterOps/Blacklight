@@ -260,7 +260,26 @@ targets(tool, family, relative_path) AS (
     ('muse_code', 'logs', '/.local/share/muse/crashes'),
     ('muse_code', 'logs', '/.local/share/muse/local-tracing'),
     ('muse_code', 'plugins', '/.local/share/muse/plugins'),
-    ('muse_code', 'workspace', '/.muse/projects')
+    ('muse_code', 'workspace', '/.muse/projects'),
+    ('pi', 'root', '/.pi/agent'),
+    ('pi', 'config', '/.pi/agent/settings.json'),
+    ('pi', 'auth', '/.pi/agent/auth.json'),
+    ('pi', 'auth', '/.pi/agent/mcp-auth.json'),
+    ('pi', 'auth', '/.pi/agent/oauth.json'),
+    ('pi', 'auth', '/.pi/agent/oauth.json.migrated'),
+    ('pi', 'config', '/.pi/agent/models.json'),
+    ('pi', 'config', '/.pi/agent/keybindings.json'),
+    ('pi', 'mcp', '/.pi/agent/mcp.json'),
+    ('pi', 'sessions', '/.pi/agent/sessions'),
+    ('pi', 'skills', '/.pi/agent/skills'),
+    ('pi', 'skills', '/.pi/agent/prompts'),
+    ('pi', 'extensions', '/.pi/agent/extensions'),
+    ('pi', 'plugins', '/.pi/agent/tools'),
+    ('pi', 'cache', '/.pi/agent/models-store.json'),
+    ('pi', 'cache', '/.pi/agent/bin'),
+    ('pi', 'logs', '/.pi/agent/mcp.log'),
+    ('pi', 'logs', '/.pi/agent/pi-debug.log'),
+    ('pi', 'logs', '/.pi/agent/crashes.json')
   UNION ALL
   SELECT 'codex', 'memories', '/.codex/memories/extensions/skysight'
   WHERE EXISTS (SELECT 1 FROM os_version WHERE platform = 'darwin')

@@ -43,7 +43,7 @@ def render_matrix(catalog: dict, artifacts_catalog: dict) -> str:
         "session artifacts for Python analysis. Listed coverage is catalog-declared, not runtime validation.", "",
         "Windows executable inspection may read allowlisted non-session metadata; "
         "BOF and POSIX libraries use filesystem metadata. Grok content inspection is deferred "
-        "in Scout; Devin, Strands, Kiro, OpenCode, and Muse Code are existence/path enumeration only. "
+        "in Scout; Devin, Strands, Kiro, OpenCode, Muse Code, and Pi are existence/path enumeration only. "
         "See [architecture](architecture.md) for current parser support and limits.", "",
         "## Agent coverage", "",
         "Static targets count exact catalog entries, including directories; they are not collected-file counts.", "",

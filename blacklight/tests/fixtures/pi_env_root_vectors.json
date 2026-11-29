@@ -1,0 +1,341 @@
+{
+ "description": "PI_CODING_AGENT_DIR / PI_CODING_AGENT_SESSION_DIR values and how Pi 1.7.0 normalizePath resolves them (null: Pi would need its own working directory, or fileURLToPath throws). Shared by the Python, native Scout and managed Scout implementations.",
+ "vectors": [
+  {
+   "value": "/opt/pi",
+   "home": "/home/u",
+   "windows": false,
+   "expected": "/opt/pi"
+  },
+  {
+   "value": "~",
+   "home": "/home/u",
+   "windows": false,
+   "expected": "/home/u"
+  },
+  {
+   "value": "~/",
+   "home": "/home/u",
+   "windows": false,
+   "expected": "/home/u"
+  },
+  {
+   "value": "~/pi agent",
+   "home": "/home/u",
+   "windows": false,
+   "expected": "/home/u/pi agent"
+  },
+  {
+   "value": "~/x",
+   "home": "/",
+   "windows": false,
+   "expected": "/x"
+  },
+  {
+   "value": "~/x",
+   "home": "",
+   "windows": false,
+   "expected": null
+  },
+  {
+   "value": "~\\pi",
+   "home": "/home/u",
+   "windows": false,
+   "expected": null
+  },
+  {
+   "value": "~user/pi",
+   "home": "/home/u",
+   "windows": false,
+   "expected": null
+  },
+  {
+   "value": "relative/pi",
+   "home": "/home/u",
+   "windows": false,
+   "expected": null
+  },
+  {
+   "value": "",
+   "home": "/home/u",
+   "windows": false,
+   "expected": null
+  },
+  {
+   "value": "/c/Users/pi",
+   "home": "/home/u",
+   "windows": false,
+   "expected": "/c/Users/pi"
+  },
+  {
+   "value": "file:///opt/pi%20agent",
+   "home": "/home/u",
+   "windows": false,
+   "expected": "/opt/pi agent"
+  },
+  {
+   "value": "file://localhost/opt/pi",
+   "home": "/home/u",
+   "windows": false,
+   "expected": "/opt/pi"
+  },
+  {
+   "value": "file://LOCALHOST/opt/pi",
+   "home": "/home/u",
+   "windows": false,
+   "expected": "/opt/pi"
+  },
+  {
+   "value": "file://server/share",
+   "home": "/home/u",
+   "windows": false,
+   "expected": null
+  },
+  {
+   "value": "file:///opt/a%2Fb",
+   "home": "/home/u",
+   "windows": false,
+   "expected": null
+  },
+  {
+   "value": "file:///opt/%E2%82%AC",
+   "home": "/home/u",
+   "windows": false,
+   "expected": "/opt/€"
+  },
+  {
+   "value": "file:///opt/%F0%9F%98%80",
+   "home": "/home/u",
+   "windows": false,
+   "expected": "/opt/😀"
+  },
+  {
+   "value": "file:///opt/%C3",
+   "home": "/home/u",
+   "windows": false,
+   "expected": null
+  },
+  {
+   "value": "file:///opt/%C3x",
+   "home": "/home/u",
+   "windows": false,
+   "expected": null
+  },
+  {
+   "value": "file:///opt/%C0%AF",
+   "home": "/home/u",
+   "windows": false,
+   "expected": null
+  },
+  {
+   "value": "file:///opt/%ZZ",
+   "home": "/home/u",
+   "windows": false,
+   "expected": null
+  },
+  {
+   "value": "file:///opt/%00x",
+   "home": "/home/u",
+   "windows": false,
+   "expected": null
+  },
+  {
+   "value": "file:///opt/pi?x=1#frag",
+   "home": "/home/u",
+   "windows": false,
+   "expected": "/opt/pi"
+  },
+  {
+   "value": "file://",
+   "home": "/home/u",
+   "windows": false,
+   "expected": "/"
+  },
+  {
+   "value": "file://C:/x",
+   "home": "/home/u",
+   "windows": false,
+   "expected": "/C:/x"
+  },
+  {
+   "value": "FILE:///opt/pi",
+   "home": "/home/u",
+   "windows": false,
+   "expected": null
+  },
+  {
+   "value": "D:\\pi",
+   "home": "C:\\Users\\u",
+   "windows": true,
+   "expected": "D:\\pi"
+  },
+  {
+   "value": "D:/pi",
+   "home": "C:\\Users\\u",
+   "windows": true,
+   "expected": "D:/pi"
+  },
+  {
+   "value": "\\\\server\\share\\pi",
+   "home": "C:\\Users\\u",
+   "windows": true,
+   "expected": "\\\\server\\share\\pi"
+  },
+  {
+   "value": "pi",
+   "home": "C:\\Users\\u",
+   "windows": true,
+   "expected": null
+  },
+  {
+   "value": "C:pi",
+   "home": "C:\\Users\\u",
+   "windows": true,
+   "expected": null
+  },
+  {
+   "value": "~",
+   "home": "C:\\Users\\u",
+   "windows": true,
+   "expected": "C:\\Users\\u"
+  },
+  {
+   "value": "~/pi/agent",
+   "home": "C:\\Users\\u",
+   "windows": true,
+   "expected": "C:\\Users\\u\\pi\\agent"
+  },
+  {
+   "value": "~\\pi",
+   "home": "C:\\Users\\u",
+   "windows": true,
+   "expected": "C:\\Users\\u\\pi"
+  },
+  {
+   "value": "~/pi",
+   "home": "",
+   "windows": true,
+   "expected": null
+  },
+  {
+   "value": "/c/Users/u/pi",
+   "home": "C:\\Users\\u",
+   "windows": true,
+   "expected": "C:\\Users\\u\\pi"
+  },
+  {
+   "value": "/mnt/d/pi",
+   "home": "C:\\Users\\u",
+   "windows": true,
+   "expected": "D:\\pi"
+  },
+  {
+   "value": "/MNT/d/pi",
+   "home": "C:\\Users\\u",
+   "windows": true,
+   "expected": "D:\\pi"
+  },
+  {
+   "value": "/cygdrive/e/x/y",
+   "home": "C:\\Users\\u",
+   "windows": true,
+   "expected": "E:\\x\\y"
+  },
+  {
+   "value": "/d",
+   "home": "C:\\Users\\u",
+   "windows": true,
+   "expected": "D:\\"
+  },
+  {
+   "value": "/mnt",
+   "home": "C:\\Users\\u",
+   "windows": true,
+   "expected": "/mnt"
+  },
+  {
+   "value": "/cc/x",
+   "home": "C:\\Users\\u",
+   "windows": true,
+   "expected": "/cc/x"
+  },
+  {
+   "value": "//server/share",
+   "home": "C:\\Users\\u",
+   "windows": true,
+   "expected": "//server/share"
+  },
+  {
+   "value": "/c/x\\y",
+   "home": "C:\\Users\\u",
+   "windows": true,
+   "expected": "/c/x\\y"
+  },
+  {
+   "value": "file:///C:/Users/u/pi%20dir",
+   "home": "C:\\Users\\u",
+   "windows": true,
+   "expected": "C:\\Users\\u\\pi dir"
+  },
+  {
+   "value": "file:///c|/x",
+   "home": "C:\\Users\\u",
+   "windows": true,
+   "expected": "c:\\x"
+  },
+  {
+   "value": "file://C:/x",
+   "home": "C:\\Users\\u",
+   "windows": true,
+   "expected": "C:\\x"
+  },
+  {
+   "value": "file://SERVER/share/pi",
+   "home": "C:\\Users\\u",
+   "windows": true,
+   "expected": "\\\\server\\share\\pi"
+  },
+  {
+   "value": "file://localhost/D:/pi",
+   "home": "C:\\Users\\u",
+   "windows": true,
+   "expected": "D:\\pi"
+  },
+  {
+   "value": "file:///opt/pi",
+   "home": "C:\\Users\\u",
+   "windows": true,
+   "expected": null
+  },
+  {
+   "value": "file:///C:/a%5Cb",
+   "home": "C:\\Users\\u",
+   "windows": true,
+   "expected": null
+  },
+  {
+   "value": "file:///C:/a%2fb",
+   "home": "C:\\Users\\u",
+   "windows": true,
+   "expected": null
+  },
+  {
+   "value": "file:///C:/%F0%9F%98%80",
+   "home": "C:\\Users\\u",
+   "windows": true,
+   "expected": "C:\\😀"
+  },
+  {
+   "value": "file:///C:/caf%C3%A9",
+   "home": "C:\\Users\\u",
+   "windows": true,
+   "expected": "C:\\café"
+  },
+  {
+   "value": "file:///",
+   "home": "C:\\Users\\u",
+   "windows": true,
+   "expected": null
+  }
+ ]
+}

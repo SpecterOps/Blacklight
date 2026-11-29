@@ -62,7 +62,8 @@
       "\\.local\\share\\muse",
       "\\.muse",
       "\\AppData\\Local\\Programs\\muse",
-      "\\AppData\\Roaming\\Cursor"
+      "\\AppData\\Roaming\\Cursor",
+      "\\.pi\\agent"
     ],
     "posix_roots": [
       "/.codex",
@@ -90,7 +91,8 @@
       "/AppData/Local/Programs/muse",
       "/AppData/Roaming/Cursor",
       "/Library/Application Support/Cursor",
-      "/.config/Cursor"
+      "/.config/Cursor",
+      "/.pi/agent"
     ],
     "standalone_home_files": [
       ".claude.json"
@@ -132,7 +134,8 @@
     ".config/muse/",
     ".local/share/muse/",
     ".muse/",
-    "AppData/Local/Programs/muse/"
+    "AppData/Local/Programs/muse/",
+    ".pi/agent/"
   ],
   "artifacts": [
     {
@@ -3919,6 +3922,259 @@
       "priority": "low",
       "confirmed_by": [],
       "assessment_coverage": "intentionally_deferred"
+    },
+    {
+      "id": "pi.root",
+      "tool": "pi",
+      "family": "root",
+      "relative_path": ".pi/agent",
+      "path_kind": "directory",
+      "priority": "medium",
+      "confirmed_by": [
+        "blacklight.scout.PATH_TARGETS"
+      ],
+      "assessment_coverage": "explicitly_assessed"
+    },
+    {
+      "id": "pi.config",
+      "tool": "pi",
+      "family": "config",
+      "relative_path": ".pi/agent/settings.json",
+      "path_kind": "file",
+      "priority": "high",
+      "confirmed_by": [
+        "blacklight.scout.PATH_TARGETS"
+      ],
+      "assessment_coverage": "explicitly_assessed"
+    },
+    {
+      "id": "pi.auth_authjson",
+      "tool": "pi",
+      "family": "auth",
+      "relative_path": ".pi/agent/auth.json",
+      "path_kind": "file",
+      "priority": "high",
+      "confirmed_by": [
+        "blacklight.scout.PATH_TARGETS"
+      ],
+      "assessment_coverage": "explicitly_assessed"
+    },
+    {
+      "id": "pi.auth_mcp_authjson",
+      "tool": "pi",
+      "family": "auth",
+      "relative_path": ".pi/agent/mcp-auth.json",
+      "path_kind": "file",
+      "priority": "high",
+      "confirmed_by": [
+        "blacklight.scout.PATH_TARGETS"
+      ],
+      "assessment_coverage": "explicitly_assessed"
+    },
+    {
+      "id": "pi.auth_oauthjson",
+      "tool": "pi",
+      "family": "auth",
+      "relative_path": ".pi/agent/oauth.json",
+      "path_kind": "file",
+      "priority": "high",
+      "confirmed_by": [
+        "blacklight.scout.PATH_TARGETS"
+      ],
+      "assessment_coverage": "explicitly_assessed"
+    },
+    {
+      "id": "pi.config_modelsjson",
+      "tool": "pi",
+      "family": "config",
+      "relative_path": ".pi/agent/models.json",
+      "path_kind": "file",
+      "priority": "high",
+      "confirmed_by": [
+        "blacklight.scout.PATH_TARGETS"
+      ],
+      "assessment_coverage": "explicitly_assessed"
+    },
+    {
+      "id": "pi.config_keybindingsjson",
+      "tool": "pi",
+      "family": "config",
+      "relative_path": ".pi/agent/keybindings.json",
+      "path_kind": "file",
+      "priority": "low",
+      "confirmed_by": [
+        "blacklight.scout.PATH_TARGETS"
+      ],
+      "assessment_coverage": "explicitly_assessed"
+    },
+    {
+      "id": "pi.mcp_mcpjson",
+      "tool": "pi",
+      "family": "mcp",
+      "relative_path": ".pi/agent/mcp.json",
+      "path_kind": "file",
+      "priority": "high",
+      "confirmed_by": [
+        "blacklight.scout.PATH_TARGETS"
+      ],
+      "assessment_coverage": "explicitly_assessed"
+    },
+    {
+      "id": "pi.sessions_sessions",
+      "tool": "pi",
+      "family": "sessions",
+      "relative_path": ".pi/agent/sessions",
+      "path_kind": "directory",
+      "priority": "medium",
+      "confirmed_by": [
+        "blacklight.scout.PATH_TARGETS",
+        "blacklight.analyze.run_session_detail"
+      ],
+      "assessment_coverage": "explicitly_assessed"
+    },
+    {
+      "id": "pi.sessions_session_jsonl",
+      "tool": "pi",
+      "family": "sessions",
+      "relative_path": ".pi/agent/sessions/**/*.jsonl",
+      "path_kind": "glob",
+      "priority": "high",
+      "confirmed_by": [
+        "blacklight.analyze.run_session_detail"
+      ],
+      "assessment_coverage": "recursively_discovered"
+    },
+    {
+      "id": "pi.sessions_legacy_root_jsonl",
+      "tool": "pi",
+      "family": "sessions",
+      "relative_path": ".pi/agent/*.jsonl",
+      "path_kind": "glob",
+      "priority": "high",
+      "confirmed_by": [
+        "blacklight.analyze.run_session_detail"
+      ],
+      "assessment_coverage": "recursively_discovered"
+    },
+    {
+      "id": "pi.skills_skills",
+      "tool": "pi",
+      "family": "skills",
+      "relative_path": ".pi/agent/skills",
+      "path_kind": "directory",
+      "priority": "medium",
+      "confirmed_by": [
+        "blacklight.scout.PATH_TARGETS"
+      ],
+      "assessment_coverage": "explicitly_assessed"
+    },
+    {
+      "id": "pi.skills_prompts",
+      "tool": "pi",
+      "family": "skills",
+      "relative_path": ".pi/agent/prompts",
+      "path_kind": "directory",
+      "priority": "low",
+      "confirmed_by": [
+        "blacklight.scout.PATH_TARGETS"
+      ],
+      "assessment_coverage": "explicitly_assessed"
+    },
+    {
+      "id": "pi.extensions_extensions",
+      "tool": "pi",
+      "family": "extensions",
+      "relative_path": ".pi/agent/extensions",
+      "path_kind": "directory",
+      "priority": "medium",
+      "confirmed_by": [
+        "blacklight.scout.PATH_TARGETS"
+      ],
+      "assessment_coverage": "explicitly_assessed"
+    },
+    {
+      "id": "pi.plugins_tools",
+      "tool": "pi",
+      "family": "plugins",
+      "relative_path": ".pi/agent/tools",
+      "path_kind": "directory",
+      "priority": "medium",
+      "confirmed_by": [
+        "blacklight.scout.PATH_TARGETS"
+      ],
+      "assessment_coverage": "explicitly_assessed"
+    },
+    {
+      "id": "pi.cache_models_storejson",
+      "tool": "pi",
+      "family": "cache",
+      "relative_path": ".pi/agent/models-store.json",
+      "path_kind": "file",
+      "priority": "low",
+      "confirmed_by": [
+        "blacklight.scout.PATH_TARGETS"
+      ],
+      "assessment_coverage": "explicitly_assessed"
+    },
+    {
+      "id": "pi.cache_bin",
+      "tool": "pi",
+      "family": "cache",
+      "relative_path": ".pi/agent/bin",
+      "path_kind": "directory",
+      "priority": "low",
+      "confirmed_by": [
+        "blacklight.scout.PATH_TARGETS"
+      ],
+      "assessment_coverage": "explicitly_assessed"
+    },
+    {
+      "id": "pi.logs_mcplog",
+      "tool": "pi",
+      "family": "logs",
+      "relative_path": ".pi/agent/mcp.log",
+      "path_kind": "file",
+      "priority": "low",
+      "confirmed_by": [
+        "blacklight.scout.PATH_TARGETS"
+      ],
+      "assessment_coverage": "explicitly_assessed"
+    },
+    {
+      "id": "pi.logs_debuglog",
+      "tool": "pi",
+      "family": "logs",
+      "relative_path": ".pi/agent/pi-debug.log",
+      "path_kind": "file",
+      "priority": "low",
+      "confirmed_by": [
+        "blacklight.scout.PATH_TARGETS"
+      ],
+      "assessment_coverage": "explicitly_assessed"
+    },
+    {
+      "id": "pi.logs_crashesjson",
+      "tool": "pi",
+      "family": "logs",
+      "relative_path": ".pi/agent/crashes.json",
+      "path_kind": "file",
+      "priority": "low",
+      "confirmed_by": [
+        "blacklight.scout.PATH_TARGETS"
+      ],
+      "assessment_coverage": "explicitly_assessed"
+    },
+    {
+      "id": "pi.auth_oauthjsonmigrated",
+      "tool": "pi",
+      "family": "auth",
+      "relative_path": ".pi/agent/oauth.json.migrated",
+      "path_kind": "file",
+      "priority": "high",
+      "confirmed_by": [
+        "blacklight.scout.PATH_TARGETS"
+      ],
+      "assessment_coverage": "explicitly_assessed"
     }
   ]
 }

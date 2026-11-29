@@ -19,9 +19,9 @@ uv run --locked blacklight sessions ~/Downloads/HOST-001 \
 
 ## Local sessions and scope
 
-To analyze known Codex, Claude, Cursor, Antigravity, Grok, OpenCode, and Muse session roots in the current user's home directory, run `uv run --locked blacklight sessions local`. Omitting `local` does the same. This mode skips unrelated home files, including extensions, caches, and logs. The additional Codex and Cursor defender inventory and deferred collection paths are not local session candidates. An explicit directory or file path retains broad schema discovery.
+To analyze known Codex, Claude, Cursor, Antigravity, Grok, OpenCode, Muse, and Pi session roots in the current user's home directory, run `uv run --locked blacklight sessions local`. Omitting `local` does the same. This mode skips unrelated home files, including extensions, caches, and logs. The additional Codex and Cursor defender inventory and deferred collection paths are not local session candidates. An explicit directory or file path retains broad schema discovery.
 
-In local mode, `--tool <codex|claude|cursor|antigravity_cli|grok|grok-cli|opencode|muse_code>` selects that tool's session root. With an explicit path, it remains a detection hint and does not override a conflicting schema. Use `--include`, `--exclude`, `--max-files`, and `--max-file-size` to limit scope. In local mode, `--max-files` counts selected session candidates; with an explicit directory, it retains the encountered-file limit. Add `--json` for a machine-readable terminal summary.
+In local mode, `--tool <codex|claude|cursor|antigravity_cli|grok|grok-cli|opencode|muse_code|pi>` selects that tool's session root. With an explicit path, it remains a detection hint and does not override a conflicting schema. Use `--include`, `--exclude`, `--max-files`, and `--max-file-size` to limit scope. In local mode, `--max-files` counts selected session candidates; with an explicit directory, it retains the encountered-file limit. Add `--json` for a machine-readable terminal summary.
 
 ## Progress and reports
 

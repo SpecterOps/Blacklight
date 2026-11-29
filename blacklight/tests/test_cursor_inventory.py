@@ -39,7 +39,8 @@ class CursorInventoryTests(unittest.TestCase):
 
     def scan(self, verbose=True):
         env = {k: v for k, v in os.environ.items() if k not in
-               {'DEVIN_SESSIONS_DIR', 'DEVIN_SESSION_STORE', 'KIRO_HOME', 'KIRO_SESSIONS_DIR'}}
+               {'DEVIN_SESSIONS_DIR', 'DEVIN_SESSION_STORE', 'KIRO_HOME', 'KIRO_SESSIONS_DIR',
+                'PI_CODING_AGENT_DIR', 'PI_CODING_AGENT_SESSION_DIR'}}
         env['HOME'] = str(self.home)
         return subprocess.run([str(self.binary)] + (["--verbose"] if verbose else []), env=env, check=True,
                               capture_output=True, text=True, timeout=15).stdout

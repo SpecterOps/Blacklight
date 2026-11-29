@@ -149,6 +149,7 @@ Monitored roots:
 - `\.local\share\muse`
 - `\.muse`
 - `\AppData\Local\Programs\muse`
+- `\.pi\agent`
 - `\.claude.json`
 
 Expected reads by the owning AI client, approved backup or indexing tools, and
@@ -184,6 +185,7 @@ query coalesces common names and falls back to `_raw` for the access token.
       OR match(object_name,"(?i)\\\\[.]local\\\\share\\\\muse(?:\\\\|$)")
       OR match(object_name,"(?i)\\\\[.]config\\\\muse(?:\\\\|$)")
       OR match(object_name,"(?i)\\\\appdata\\\\local\\\\programs\\\\muse(?:\\\\|$)")
+      OR match(object_name,"(?i)\\\\[.]pi\\\\agent(?:\\\\|$)")
       OR match(object_name,"(?i)\\\\[.]claude[.]json$")
     )
     AND (like(access_data,"%4416%") OR match(access_data,"(?i)ReadData|ListDirectory"))
@@ -198,6 +200,7 @@ query coalesces common names and falls back to `_raw` for the access token.
     match(object_name,"(?i)\\\\(?:[.]kiro|[.]local\\\\share\\\\kiro-cli|appdata\\\\(?:roaming|local)\\\\kiro-cli|[.]local\\\\share\\\\amazon-q|[.]aws\\\\amazonq|appdata\\\\local\\\\amazon-q)(?:\\\\|$)"),"kiro",
     match(object_name,"(?i)\\\\(?:[.]opencode|[.]local\\\\share\\\\opencode|[.]config\\\\opencode|[.]cache\\\\opencode|[.]local\\\\state\\\\opencode)(?:\\\\|$)"),"opencode",
     match(object_name,"(?i)\\\\(?:[.]muse|[.]local\\\\share\\\\muse|[.]config\\\\muse|appdata\\\\local\\\\programs\\\\muse)(?:\\\\|$)"),"muse_code",
+    match(object_name,"(?i)\\\\[.]pi\\\\agent(?:\\\\|$)"),"pi",
     true(),"unknown"
   )
 | stats count min(_time) as first_seen max(_time) as last_seen values(process_name) as process_name values(access_data) as access_data by host actor object_name blacklight_tool
@@ -234,6 +237,7 @@ SecurityEvent
     or object_name matches regex @"\\[.]local\\share\\muse(?:\\|$)"
     or object_name matches regex @"\\[.]config\\muse(?:\\|$)"
     or object_name matches regex @"\\appdata\\local\\programs\\muse(?:\\|$)"
+    or object_name matches regex @"\\[.]pi\\agent(?:\\|$)"
     or object_name matches regex @"\\[.]claude[.]json$"
 | where event_data contains "%%4416"
 | extend blacklight_tool = case(
@@ -247,6 +251,7 @@ SecurityEvent
     object_name matches regex @"\\(?:[.]kiro|[.]local\\share\\kiro-cli|appdata\\(?:roaming|local)\\kiro-cli|[.]local\\share\\amazon-q|[.]aws\\amazonq|appdata\\local\\amazon-q)(?:\\|$)", "kiro",
     object_name matches regex @"\\(?:[.]opencode|[.]local\\share\\opencode|[.]config\\opencode|[.]cache\\opencode|[.]local\\state\\opencode)(?:\\|$)", "opencode",
     object_name matches regex @"\\(?:[.]muse|[.]local\\share\\muse|[.]config\\muse|appdata\\local\\programs\\muse)(?:\\|$)", "muse_code",
+    object_name matches regex @"\\[.]pi\\agent(?:\\|$)", "pi",
     "unknown"
   )
 | project TimeGenerated, Computer, actor, process_name, object_name, AccessMask, blacklight_tool
@@ -319,6 +324,8 @@ winlog.event_data.AccessList: *%%4416* and
   winlog.event_data.ObjectName: *\\.config\\muse\\* or
   winlog.event_data.ObjectName: *\\AppData\\Local\\Programs\\muse or
   winlog.event_data.ObjectName: *\\AppData\\Local\\Programs\\muse\\* or
+  winlog.event_data.ObjectName: *\\.pi\\agent or
+  winlog.event_data.ObjectName: *\\.pi\\agent\\* or
   winlog.event_data.ObjectName: *\\.gemini\\antigravity-cli or
   winlog.event_data.ObjectName: *\\.gemini\\antigravity-cli\\*
 )
@@ -350,6 +357,7 @@ AND (
   OR target.file.full_path = /\\[.]local\\share\\muse(?:\\|$)/ NOCASE
   OR target.file.full_path = /\\[.]config\\muse(?:\\|$)/ NOCASE
   OR target.file.full_path = /\\[Aa]pp[Dd]ata\\[Ll]ocal\\[Pp]rograms\\muse(?:\\|$)/ NOCASE
+  OR target.file.full_path = /\\[.]pi\\agent(?:\\|$)/ NOCASE
   OR target.file.full_path = /\\[.]claude[.]json$/ NOCASE
 )
 ```
@@ -386,9 +394,10 @@ DeviceProcessEvents
     or command_line matches regex @"\\[.]local\\share\\muse(?:\\|$|[\\\"' ])"
     or command_line matches regex @"\\[.]config\\muse(?:\\|$|[\\\"' ])"
     or command_line matches regex @"\\appdata\\local\\programs\\muse(?:\\|$|[\\\"' ])"
+    or command_line matches regex @"\\[.]pi\\agent(?:\\|$|[\\\"' ])"
     or command_line matches regex @"\\[.]claude[.]json(?:$|[\"' ])"
 | extend artifact_priority = iff(
-    command_line matches regex @"(auth[.]json|[.]credentials[.]json|config[.]toml|credentials[.]toml|default[.]rules|session_index[.]jsonl|history[.]jsonl|store[.]db|ai-code-tracking[.]db|mcp_config[.]json|conversation_summaries[.]db|active_sessions[.]json|session_search[.]sqlite|worktrees[.]db|session-roots[.]json|sessions[.]db|config[.]json|data[.]sqlite3|opencode[.]db|cli[.]json|mcp[.]json|opencode[.]json|settings[.]json|trust[.]json|session-index[.]db)",
+    command_line matches regex @"(auth[.]json|[.]credentials[.]json|config[.]toml|credentials[.]toml|default[.]rules|session_index[.]jsonl|history[.]jsonl|store[.]db|ai-code-tracking[.]db|mcp_config[.]json|conversation_summaries[.]db|active_sessions[.]json|session_search[.]sqlite|worktrees[.]db|session-roots[.]json|sessions[.]db|config[.]json|data[.]sqlite3|opencode[.]db|cli[.]json|mcp[.]json|opencode[.]json|settings[.]json|trust[.]json|session-index[.]db|oauth[.]json|models[.]json)",
     "high_value_child",
     "root_or_other_child"
   )

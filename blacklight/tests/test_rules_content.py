@@ -136,6 +136,26 @@ class BlacklightRulesContentTests(unittest.TestCase):
         self.assertIn("\\\\[.]config\\\\muse", telemetry)
         self.assertIn("appdata\\\\local\\\\programs\\\\muse", telemetry)
 
+    def test_pi_catalog_parses_sessions_and_is_detection_covered(self) -> None:
+        artifacts = {item["relative_path"]: item for item in self.catalog["artifacts"] if item["tool"] == "pi"}
+        self.assertTrue(artifacts)
+        analyzed = {path for path, item in artifacts.items() if "blacklight.analyze.run_session_detail" in item["confirmed_by"]}
+        self.assertEqual(analyzed, {".pi/agent/sessions", ".pi/agent/sessions/**/*.jsonl", ".pi/agent/*.jsonl"})
+        for path, item in artifacts.items():
+            with self.subTest(artifact=item["id"]):
+                expected = "recursively_discovered" if item["path_kind"] == "glob" else "explicitly_assessed"
+                self.assertEqual(item["assessment_coverage"], expected)
+        self.assertIn("\\.pi\\agent", self.catalog["detection_boundaries"]["windows_roots"])
+        self.assertIn("/.pi/agent", self.catalog["detection_boundaries"]["posix_roots"])
+        self.assertIn(".pi/agent/", self.catalog["root_match_fragments"])
+        telemetry = (self.rules_root / "detection" / "windows" / "telemetry.md").read_text(encoding="utf-8")
+        self.assertIn('"pi",', telemetry)
+        self.assertIn("\\\\[.]pi\\\\agent", telemetry)
+        for name in ("linux/osquery-file-events.conf", "macos/osquery-file-events.conf", "macos/osquery-local.conf"):
+            self.assertIn("/.pi/agent/%%", (self.rules_root / "detection" / name).read_text(encoding="utf-8"))
+        powershell = (self.rules_root / "powershell" / "Invoke-BlacklightWindowsTelemetry.ps1").read_text(encoding="utf-8")
+        self.assertIn("RelativePath = '.pi\\agent'", powershell)
+
     def test_scout_and_rules_families_align_for_windows_targets(self) -> None:
         catalog_by_path = {item["relative_path"]: item["family"] for item in self.catalog["artifacts"]}
         scout_by_path = {

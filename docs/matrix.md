@@ -5,7 +5,7 @@ Sources: [Scout targets](../blacklight-scout/catalog/targets.json) and [confirme
 
 Scout collects paths, filesystem metadata, and allowlisted count-only metadata. It does not transfer files or read session bodies. Operators select and download session artifacts for Python analysis. Listed coverage is catalog-declared, not runtime validation.
 
-Windows executable inspection may read allowlisted non-session metadata; BOF and POSIX libraries use filesystem metadata. Grok content inspection is deferred in Scout; Devin, Strands, Kiro, OpenCode, and Muse Code are existence/path enumeration only. See [architecture](architecture.md) for current parser support and limits.
+Windows executable inspection may read allowlisted non-session metadata; BOF and POSIX libraries use filesystem metadata. Grok content inspection is deferred in Scout; Devin, Strands, Kiro, OpenCode, Muse Code, and Pi are existence/path enumeration only. See [architecture](architecture.md) for current parser support and limits.
 
 ## Agent coverage
 
@@ -22,6 +22,7 @@ Static targets count exact catalog entries, including directories; they are not 
 | `kiro` | 28 | 28 | 28 | 28 |
 | `muse_code` | 16 | 16 | 16 | 16 |
 | `opencode` | 19 | 19 | 19 | 19 |
+| `pi` | 19 | 19 | 19 | 21 |
 | `strands` | 7 | 7 | 7 | 7 |
 
 ## Artifact families
@@ -39,6 +40,7 @@ A check means at least one Scout target or confirmed artifact is cataloged for t
 | `kiro` | Yes | — | Yes | — | Yes | — | Yes | — | — | — | Yes | Yes | — | Yes | Yes | — | — | — | — |
 | `muse_code` | Yes | Yes | Yes | — | — | Yes | — | — | — | Yes | Yes | — | — | Yes | Yes | — | — | Yes | — |
 | `opencode` | Yes | Yes | Yes | — | — | Yes | — | — | — | Yes | Yes | — | — | Yes | — | — | — | — | — |
+| `pi` | Yes | Yes | Yes | Yes | — | Yes | Yes | — | — | Yes | Yes | — | — | Yes | Yes | — | — | — | — |
 | `strands` | — | — | Yes | — | — | — | — | — | — | — | Yes | — | — | Yes | — | — | — | — | — |
 
 ## Collection detail
@@ -401,6 +403,32 @@ Evidence abbreviations: **S** = static Scout catalog; **E** = endpoint count-onl
 | `.opencode/bin` | root | directory | Yes | Yes | Yes | explicitly_assessed | S |
 | `.opencode/bin/opencode` | root | file | Yes | Yes | Yes | explicitly_assessed | S |
 | `.local/share/opencode/project` | sessions | directory | Yes | Yes | Yes | explicitly_assessed | S |
+
+### pi
+
+| Artifact / path | Family | Kind | Windows | macOS | Linux | Assessment coverage | Evidence |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `.pi/agent/auth.json` | auth | file | Yes | Yes | Yes | explicitly_assessed | S |
+| `.pi/agent/mcp-auth.json` | auth | file | Yes | Yes | Yes | explicitly_assessed | S |
+| `.pi/agent/oauth.json` | auth | file | Yes | Yes | Yes | explicitly_assessed | S |
+| `.pi/agent/oauth.json.migrated` | auth | file | Yes | Yes | Yes | explicitly_assessed | S |
+| `.pi/agent/bin` | cache | directory | Yes | Yes | Yes | explicitly_assessed | S |
+| `.pi/agent/models-store.json` | cache | file | Yes | Yes | Yes | explicitly_assessed | S |
+| `.pi/agent/keybindings.json` | config | file | Yes | Yes | Yes | explicitly_assessed | S |
+| `.pi/agent/models.json` | config | file | Yes | Yes | Yes | explicitly_assessed | S |
+| `.pi/agent/settings.json` | config | file | Yes | Yes | Yes | explicitly_assessed | S |
+| `.pi/agent/extensions` | extensions | directory | Yes | Yes | Yes | explicitly_assessed | S |
+| `.pi/agent/crashes.json` | logs | file | Yes | Yes | Yes | explicitly_assessed | S |
+| `.pi/agent/mcp.log` | logs | file | Yes | Yes | Yes | explicitly_assessed | S |
+| `.pi/agent/pi-debug.log` | logs | file | Yes | Yes | Yes | explicitly_assessed | S |
+| `.pi/agent/mcp.json` | mcp | file | Yes | Yes | Yes | explicitly_assessed | S |
+| `.pi/agent/tools` | plugins | directory | Yes | Yes | Yes | explicitly_assessed | S |
+| `.pi/agent` | root | directory | Yes | Yes | Yes | explicitly_assessed | S |
+| `.pi/agent/*.jsonl` | sessions | glob | — | — | — | recursively_discovered | A |
+| `.pi/agent/sessions` | sessions | directory | Yes | Yes | Yes | explicitly_assessed | S, A |
+| `.pi/agent/sessions/**/*.jsonl` | sessions | glob | — | — | — | recursively_discovered | A |
+| `.pi/agent/prompts` | skills | directory | Yes | Yes | Yes | explicitly_assessed | S |
+| `.pi/agent/skills` | skills | directory | Yes | Yes | Yes | explicitly_assessed | S |
 
 ### strands
 

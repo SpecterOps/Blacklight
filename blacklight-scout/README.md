@@ -42,7 +42,7 @@ register_assembly ai_path_scout-managed.exe
 execute_assembly -Assembly ai_path_scout-managed.exe
 ```
 
-The executable tier accepts `--include-tool`, `--max-depth` (`0` through `4`), `--discovery-cap N`, and `--out`. Tool IDs are `codex`, `claude_code`, `cursor`, `antigravity_cli`, `grok`, `devin`, `strands`, `kiro`, `opencode`, and `muse_code`; common aliases such as `claude-code`, `antigravity-cli`, `grok-cli`, `devin-cli`, `strands-cli`, `kiro-cli`, `opencode-ai`, `muse`, and `muse-code` also work.
+The executable tier accepts `--include-tool`, `--max-depth` (`0` through `4`), `--discovery-cap N`, and `--out`. Tool IDs are `codex`, `claude_code`, `cursor`, `antigravity_cli`, `grok`, `devin`, `strands`, `kiro`, `opencode`, `muse_code`, and `pi`; common aliases such as `claude-code`, `antigravity-cli`, `grok-cli`, `devin-cli`, `strands-cli`, `kiro-cli`, `opencode-ai`, `muse`, `muse-code`, `pi-coding-agent`, and `pi-agent` also work.
 
 ### macOS standalone Scout
 

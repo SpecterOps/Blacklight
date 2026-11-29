@@ -121,7 +121,8 @@ function Get-TargetDefinitions {
             @{ Tool = 'muse_code'; RelativePath = '.config\muse' },
             @{ Tool = 'muse_code'; RelativePath = '.local\share\muse' },
             @{ Tool = 'muse_code'; RelativePath = '.muse' },
-            @{ Tool = 'muse_code'; RelativePath = 'AppData\Local\Programs\muse' }
+            @{ Tool = 'muse_code'; RelativePath = 'AppData\Local\Programs\muse' },
+            @{ Tool = 'pi'; RelativePath = '.pi\agent' }
         )
     }
     @(
@@ -181,7 +182,12 @@ function Get-TargetDefinitions {
         @{ Tool = 'muse_code'; RelativePath = '.config\muse\auth.json' },
         @{ Tool = 'muse_code'; RelativePath = '.config\muse\settings.json' },
         @{ Tool = 'muse_code'; RelativePath = '.config\muse\trust.json' },
-        @{ Tool = 'muse_code'; RelativePath = '.local\share\muse\session-index.db' }
+        @{ Tool = 'muse_code'; RelativePath = '.local\share\muse\session-index.db' },
+        @{ Tool = 'pi'; RelativePath = '.pi\agent\auth.json' },
+        @{ Tool = 'pi'; RelativePath = '.pi\agent\mcp-auth.json' },
+        @{ Tool = 'pi'; RelativePath = '.pi\agent\settings.json' },
+        @{ Tool = 'pi'; RelativePath = '.pi\agent\models.json' },
+        @{ Tool = 'pi'; RelativePath = '.pi\agent\mcp.json' }
     )
 }
 

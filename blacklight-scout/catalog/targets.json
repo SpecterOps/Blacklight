@@ -1,6 +1,6 @@
 {
   "schema_version": "blacklight.scout.catalog.v1",
-  "tools": ["codex", "claude_code", "cursor", "antigravity_cli", "grok", "devin", "strands", "kiro", "opencode", "muse_code"],
+  "tools": ["codex", "claude_code", "cursor", "antigravity_cli", "grok", "devin", "strands", "kiro", "opencode", "muse_code", "pi"],
   "platforms": {
     "windows": {
       "home_var": "%USERPROFILE%",
@@ -224,7 +224,26 @@
         {"tool": "cursor", "family": "sessions", "pattern": "%USERPROFILE%/AppData/Roaming/Cursor/User/globalStorage/state.vscdb.backup-shm"},
         {"tool": "cursor", "family": "sessions", "pattern": "%USERPROFILE%/AppData/Roaming/Cursor/User/globalStorage/conversation-search.db"},
         {"tool": "cursor", "family": "sessions", "pattern": "%USERPROFILE%/AppData/Roaming/Cursor/User/globalStorage/conversation-search.db-wal"},
-        {"tool": "cursor", "family": "sessions", "pattern": "%USERPROFILE%/AppData/Roaming/Cursor/User/globalStorage/conversation-search.db-shm"}
+        {"tool": "cursor", "family": "sessions", "pattern": "%USERPROFILE%/AppData/Roaming/Cursor/User/globalStorage/conversation-search.db-shm"},
+        {"tool": "pi", "family": "root", "pattern": "%USERPROFILE%/.pi/agent"},
+        {"tool": "pi", "family": "config", "pattern": "%USERPROFILE%/.pi/agent/settings.json"},
+        {"tool": "pi", "family": "auth", "pattern": "%USERPROFILE%/.pi/agent/auth.json"},
+        {"tool": "pi", "family": "auth", "pattern": "%USERPROFILE%/.pi/agent/mcp-auth.json"},
+        {"tool": "pi", "family": "auth", "pattern": "%USERPROFILE%/.pi/agent/oauth.json"},
+        {"tool": "pi", "family": "config", "pattern": "%USERPROFILE%/.pi/agent/models.json"},
+        {"tool": "pi", "family": "config", "pattern": "%USERPROFILE%/.pi/agent/keybindings.json"},
+        {"tool": "pi", "family": "mcp", "pattern": "%USERPROFILE%/.pi/agent/mcp.json"},
+        {"tool": "pi", "family": "sessions", "pattern": "%USERPROFILE%/.pi/agent/sessions"},
+        {"tool": "pi", "family": "skills", "pattern": "%USERPROFILE%/.pi/agent/skills"},
+        {"tool": "pi", "family": "skills", "pattern": "%USERPROFILE%/.pi/agent/prompts"},
+        {"tool": "pi", "family": "extensions", "pattern": "%USERPROFILE%/.pi/agent/extensions"},
+        {"tool": "pi", "family": "plugins", "pattern": "%USERPROFILE%/.pi/agent/tools"},
+        {"tool": "pi", "family": "cache", "pattern": "%USERPROFILE%/.pi/agent/models-store.json"},
+        {"tool": "pi", "family": "cache", "pattern": "%USERPROFILE%/.pi/agent/bin"},
+        {"tool": "pi", "family": "logs", "pattern": "%USERPROFILE%/.pi/agent/mcp.log"},
+        {"tool": "pi", "family": "logs", "pattern": "%USERPROFILE%/.pi/agent/pi-debug.log"},
+        {"tool": "pi", "family": "logs", "pattern": "%USERPROFILE%/.pi/agent/crashes.json"},
+        {"tool": "pi", "family": "auth", "pattern": "%USERPROFILE%/.pi/agent/oauth.json.migrated"}
       ]
     },
     "darwin": {
@@ -450,7 +469,26 @@
         {"tool": "cursor", "family": "sessions", "pattern": "$HOME/Library/Application Support/Cursor/User/globalStorage/state.vscdb.backup-shm"},
         {"tool": "cursor", "family": "sessions", "pattern": "$HOME/Library/Application Support/Cursor/User/globalStorage/conversation-search.db"},
         {"tool": "cursor", "family": "sessions", "pattern": "$HOME/Library/Application Support/Cursor/User/globalStorage/conversation-search.db-wal"},
-        {"tool": "cursor", "family": "sessions", "pattern": "$HOME/Library/Application Support/Cursor/User/globalStorage/conversation-search.db-shm"}
+        {"tool": "cursor", "family": "sessions", "pattern": "$HOME/Library/Application Support/Cursor/User/globalStorage/conversation-search.db-shm"},
+        {"tool": "pi", "family": "root", "pattern": "$HOME/.pi/agent"},
+        {"tool": "pi", "family": "config", "pattern": "$HOME/.pi/agent/settings.json"},
+        {"tool": "pi", "family": "auth", "pattern": "$HOME/.pi/agent/auth.json"},
+        {"tool": "pi", "family": "auth", "pattern": "$HOME/.pi/agent/mcp-auth.json"},
+        {"tool": "pi", "family": "auth", "pattern": "$HOME/.pi/agent/oauth.json"},
+        {"tool": "pi", "family": "config", "pattern": "$HOME/.pi/agent/models.json"},
+        {"tool": "pi", "family": "config", "pattern": "$HOME/.pi/agent/keybindings.json"},
+        {"tool": "pi", "family": "mcp", "pattern": "$HOME/.pi/agent/mcp.json"},
+        {"tool": "pi", "family": "sessions", "pattern": "$HOME/.pi/agent/sessions"},
+        {"tool": "pi", "family": "skills", "pattern": "$HOME/.pi/agent/skills"},
+        {"tool": "pi", "family": "skills", "pattern": "$HOME/.pi/agent/prompts"},
+        {"tool": "pi", "family": "extensions", "pattern": "$HOME/.pi/agent/extensions"},
+        {"tool": "pi", "family": "plugins", "pattern": "$HOME/.pi/agent/tools"},
+        {"tool": "pi", "family": "cache", "pattern": "$HOME/.pi/agent/models-store.json"},
+        {"tool": "pi", "family": "cache", "pattern": "$HOME/.pi/agent/bin"},
+        {"tool": "pi", "family": "logs", "pattern": "$HOME/.pi/agent/mcp.log"},
+        {"tool": "pi", "family": "logs", "pattern": "$HOME/.pi/agent/pi-debug.log"},
+        {"tool": "pi", "family": "logs", "pattern": "$HOME/.pi/agent/crashes.json"},
+        {"tool": "pi", "family": "auth", "pattern": "$HOME/.pi/agent/oauth.json.migrated"}
       ]
     },
     "linux": {
@@ -675,7 +713,26 @@
         {"tool": "cursor", "family": "sessions", "pattern": "$HOME/.config/Cursor/User/globalStorage/state.vscdb.backup-shm"},
         {"tool": "cursor", "family": "sessions", "pattern": "$HOME/.config/Cursor/User/globalStorage/conversation-search.db"},
         {"tool": "cursor", "family": "sessions", "pattern": "$HOME/.config/Cursor/User/globalStorage/conversation-search.db-wal"},
-        {"tool": "cursor", "family": "sessions", "pattern": "$HOME/.config/Cursor/User/globalStorage/conversation-search.db-shm"}
+        {"tool": "cursor", "family": "sessions", "pattern": "$HOME/.config/Cursor/User/globalStorage/conversation-search.db-shm"},
+        {"tool": "pi", "family": "root", "pattern": "$HOME/.pi/agent"},
+        {"tool": "pi", "family": "config", "pattern": "$HOME/.pi/agent/settings.json"},
+        {"tool": "pi", "family": "auth", "pattern": "$HOME/.pi/agent/auth.json"},
+        {"tool": "pi", "family": "auth", "pattern": "$HOME/.pi/agent/mcp-auth.json"},
+        {"tool": "pi", "family": "auth", "pattern": "$HOME/.pi/agent/oauth.json"},
+        {"tool": "pi", "family": "config", "pattern": "$HOME/.pi/agent/models.json"},
+        {"tool": "pi", "family": "config", "pattern": "$HOME/.pi/agent/keybindings.json"},
+        {"tool": "pi", "family": "mcp", "pattern": "$HOME/.pi/agent/mcp.json"},
+        {"tool": "pi", "family": "sessions", "pattern": "$HOME/.pi/agent/sessions"},
+        {"tool": "pi", "family": "skills", "pattern": "$HOME/.pi/agent/skills"},
+        {"tool": "pi", "family": "skills", "pattern": "$HOME/.pi/agent/prompts"},
+        {"tool": "pi", "family": "extensions", "pattern": "$HOME/.pi/agent/extensions"},
+        {"tool": "pi", "family": "plugins", "pattern": "$HOME/.pi/agent/tools"},
+        {"tool": "pi", "family": "cache", "pattern": "$HOME/.pi/agent/models-store.json"},
+        {"tool": "pi", "family": "cache", "pattern": "$HOME/.pi/agent/bin"},
+        {"tool": "pi", "family": "logs", "pattern": "$HOME/.pi/agent/mcp.log"},
+        {"tool": "pi", "family": "logs", "pattern": "$HOME/.pi/agent/pi-debug.log"},
+        {"tool": "pi", "family": "logs", "pattern": "$HOME/.pi/agent/crashes.json"},
+        {"tool": "pi", "family": "auth", "pattern": "$HOME/.pi/agent/oauth.json.migrated"}
       ]
     }
   }
